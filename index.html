@@ -1,0 +1,1554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>मुट्ठी POLICE — Discipline & Progression Engine</title>
+  
+  <!-- PWA Meta Tags & Theme -->
+  <meta name="description" content="Mutthi Police — Minimalist daily habit tracker, 3-day workout split logger with week-over-week progression, and daily performance notewall." />
+  <meta name="theme-color" content="#0d1117" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="64x64" href="favicon.png" />
+  <link rel="icon" type="image/x-icon" href="favicon.ico" />
+
+  <!-- Fonts: System Fonts + JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- GitHub Dark Primer Stylesheet -->
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Canvas for Confetti Milestones -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="app-shell">
+    <!-- Top GitHub-Style Header -->
+    <header class="gh-header">
+      <div class="gh-header-inner">
+        <!-- Brand Logo: Gully Labs Inspired Bilingual Identity -->
+        <a href="#dashboard" class="gh-brand-link" data-nav-target="dashboard" aria-label="Mutthi Police Home">
+          <div class="gully-badge-icon">
+            <!-- Gully Labs inspired geometric fist ('मुट्ठी') + police badge crest -->
+            <svg viewBox="0 0 32 32" width="24" height="24" style="width:24px;height:24px;max-width:24px;max-height:24px;display:block;" fill="none">
+              <!-- Outer Badge Shield Silhouette -->
+              <path d="M6 5H26V17C26 23.5 16 29 16 29C16 29 6 23.5 6 17V5Z" fill="#0d1117" stroke="#39d353" stroke-width="1.8" stroke-linejoin="round"/>
+              <!-- Geometric Clenched Fist Knuckles (Streetwear Style) -->
+              <rect x="9.5" y="8.5" width="2.5" height="5.5" rx="1" fill="#e6edf3"/>
+              <rect x="13" y="7.5" width="2.5" height="6.5" rx="1" fill="#e6edf3"/>
+              <rect x="16.5" y="7.5" width="2.5" height="6.5" rx="1" fill="#e6edf3"/>
+              <rect x="20" y="8.5" width="2.5" height="5.5" rx="1" fill="#e6edf3"/>
+              <!-- Clenched Thumb Lock (Green Accent) -->
+              <rect x="8.5" y="12.5" width="10.5" height="3" rx="1.2" fill="#39d353"/>
+              <!-- Wrist Base -->
+              <rect x="11.5" y="17" width="9" height="3" rx="1" fill="#8b949e"/>
+            </svg>
+          </div>
+          <div class="brand-text-block">
+            <div class="brand-title-wrap">
+              <span class="brand-hindi">मुट्ठी</span>
+              <span class="brand-divider">/</span>
+              <span class="brand-eng">POLICE</span>
+            </div>
+            <span class="brand-sub">Discipline // Progression Engine</span>
+          </div>
+        </a>
+
+        <!-- Dynamic Motivational Status Pill -->
+        <div class="gh-status-pill">
+          <div class="gh-status-dot"></div>
+          <span id="header-current-date">SEP 19, 2026</span>
+          <span style="color: #30363d;">|</span>
+          <span id="header-motivational-metric">0% PROTOCOL &bull; LOCK IN TODAY'S WIN</span>
+        </div>
+
+        <!-- Header Actions -->
+        <div class="gh-header-actions">
+          <button type="button" id="btn-pwa-install" class="btn btn-sm" style="display: none;">
+            <svg viewBox="0 0 16 16" fill="currentColor" width="14" height="14">
+              <path d="M2.75 14A1.75 1.75 0 0 1 1 12.25v-2.5a.75.75 0 0 1 1.5 0v2.5c0 .138.112.25.25.25h10.5a.25.25 0 0 0 .25-.25v-2.5a.75.75 0 0 1 1.5 0v2.5A1.75 1.75 0 0 1 13.25 14Z"></path>
+              <path d="M7.25 7.689V2a.75.75 0 0 1 1.5 0v5.689l1.97-1.969a.749.749 0 1 1 1.06 1.06l-3.25 3.25a.749.749 0 0 1-1.06 0L4.22 6.78a.749.749 0 1 1 1.06-1.06l1.97 1.969Z"></path>
+            </svg>
+            <span>Install App</span>
+          </button>
+
+          <button type="button" id="btn-panic-urge" class="btn btn-danger btn-sm panic-pulse-btn" title="Emergency Urge Interception (Hotkey: E)">
+            <span class="panic-dot"></span>
+            <span>🚨 PANIC / URGE</span>
+          </button>
+
+          <button type="button" id="btn-open-settings" class="btn btn-icon-only" title="Settings, Backup & Data Seeder" aria-label="Settings">
+            <svg viewBox="0 0 16 16" fill="currentColor" width="16" height="16">
+              <path d="M8 0a8.2 8.2 0 0 1 .701.031C9.444.095 9.99.645 10.16 1.29l.288 1.107c.377.145.733.334 1.067.566l1.035-.46c.602-.268 1.316-.07 1.745.474a8.04 8.04 0 0 1 1.455 2.52c.249.626-.01 1.343-.604 1.716l-.973.612c.07.391.107.794.107 1.205s-.037.814-.107 1.205l.973.612c.594.373.853 1.09.604 1.716a8.04 8.04 0 0 1-1.455 2.52c-.429.544-1.143.742-1.745.474l-1.035-.46c-.334.232-.69.421-1.067.566l-.288 1.107c-.17.645-.716 1.195-1.459 1.259A8.2 8.2 0 0 1 8 16a8.2 8.2 0 0 1-.701-.031c-.743-.064-1.289-.614-1.459-1.259l-.288-1.107a6.6 6.6 0 0 1-1.067-.566l-1.035.46c-.602.268-1.316.07-1.745-.474a8.04 8.04 0 0 1-1.455-2.52c-.249-.626.01-1.343.604-1.716l.973-.612A6.6 6.6 0 0 1 1.72 8c0-.411.037-.814.107-1.205l-.973-.612c-.594-.373-.853-1.09-.604-1.716a8.04 8.04 0 0 1 1.455-2.52c.429-.544 1.143-.742 1.745-.474l1.035.46c.334-.232.69-.421 1.067-.566l.288-1.107C5.01.645 5.556.095 6.299.031A8.2 8.2 0 0 1 8 0Zm-.5 5a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- GitHub-Style Underline Repository Navigation Tabs -->
+    <nav class="gh-subnav" aria-label="App Navigation">
+      <div class="gh-subnav-inner">
+        <button type="button" class="gh-tab-btn active" data-nav-target="intro" aria-label="Introduction and Welcome">
+          <svg viewBox="0 0 16 16" fill="currentColor">
+            <path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8Zm8-6.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM6.5 5.5v5l4.5-2.5-4.5-2.5Z"></path>
+          </svg>
+          <span>Welcome // Intro</span>
+          <span class="Counter">👋</span>
+        </button>
+
+        <button type="button" class="gh-tab-btn" data-nav-target="dashboard">
+          <svg viewBox="0 0 16 16" fill="currentColor">
+            <path d="M0 1.75C0 .784.784 0 1.75 0h12.5C15.216 0 16 .784 16 1.75v12.5A1.75 1.75 0 0 1 14.25 16H1.75A1.75 1.75 0 0 1 0 14.25Zm1.75-.25a.25.25 0 0 0-.25.25v12.5c0 .138.112.25.25.25H6.5v-6H1.5V7H6.5V1.5Zm12.5 0H8v13h6.25a.25.25 0 0 0 .25-.25Z"></path>
+          </svg>
+          <span>Overview & Habits</span>
+          <span class="Counter">6</span>
+        </button>
+
+        <button type="button" class="gh-tab-btn" data-nav-target="workout">
+          <svg viewBox="0 0 16 16" fill="currentColor">
+            <path d="M10.803 2.197a.75.75 0 0 1 1.06 0l1.94 1.94a.75.75 0 0 1 0 1.06l-1.94 1.94a.75.75 0 0 1-1.06 0l-.47-.47-4.47 4.47.47.47a.75.75 0 0 1 0 1.06l-1.94 1.94a.75.75 0 0 1-1.06 0l-1.94-1.94a.75.75 0 0 1 0-1.06l1.94-1.94a.75.75 0 0 1 1.06 0l.47.47 4.47-4.47-.47-.47a.75.75 0 0 1 0-1.06l1.94-1.94ZM3.5 13.5l1.41-1.41-.88-.88-1.41 1.41.88.88Zm9-9l1.41-1.41-.88-.88-1.41 1.41.88.88Z"></path>
+          </svg>
+          <span>Gym Splits & Progression</span>
+          <span class="Counter">3-Day</span>
+        </button>
+
+        <button type="button" class="gh-tab-btn" data-nav-target="notewall">
+          <svg viewBox="0 0 16 16" fill="currentColor">
+            <path d="M0 3.75C0 2.784.784 2 1.75 2h12.5c.966 0 1.75.784 1.75 1.75v8.5A1.75 1.75 0 0 1 14.25 14H1.75A1.75 1.75 0 0 1 0 12.25Zm1.75-.25a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h12.5a.25.25 0 0 0 .25-.25v-8.5a.25.25 0 0 0-.25-.25ZM3.5 6a.75.75 0 0 1 .75-.75h7.5a.75.75 0 0 1 0 1.5h-7.5A.75.75 0 0 1 3.5 6Zm0 3a.75.75 0 0 1 .75-.75h4.5a.75.75 0 0 1 0 1.5h-4.5A.75.75 0 0 1 3.5 9Z"></path>
+          </svg>
+          <span>Daily Notewall & Scores</span>
+          <span class="Counter">1-10</span>
+        </button>
+
+        <button type="button" class="gh-tab-btn" data-nav-target="analytics">
+          <svg viewBox="0 0 16 16" fill="currentColor">
+            <path d="M1.5 1.75V13.5h13a.75.75 0 0 1 0 1.5H.75a.75.75 0 0 1-.75-.75V1.75a.75.75 0 0 1 1.5 0Zm14.28 2.53-5.25 5.25a.75.75 0 0 1-1.06 0L7 7.06 2.78 11.28a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042l4.75-4.75a.75.75 0 0 1 1.06 0L10 7.94l4.72-4.72a.749.749 0 0 1 1.275.326.749.749 0 0 1-.215.734Z"></path>
+          </svg>
+          <span>Discipline Analytics</span>
+          <span class="Counter">Weekly/Mo</span>
+        </button>
+
+        <button type="button" class="gh-tab-btn" data-nav-target="nutrition">
+          <svg viewBox="0 0 16 16" fill="currentColor">
+            <path d="M11.5 0a.75.75 0 0 1 .75.75v3.69l1.72 1.72a.75.75 0 0 1-.53 1.28H12v6.81a1.75 1.75 0 0 1-1.75 1.75h-.5A1.75 1.75 0 0 1 8 14.25V7.44h-.44a.75.75 0 0 1-.53-1.28L8.75 4.44V.75A.75.75 0 0 1 9.5 0h2ZM9.5 6.06V1.5h-.75v3.19l1.5 1.5V6.06Zm1.5 0v.19l.75-.75V1.5H11v4.56ZM3.75 0a.75.75 0 0 1 .75.75v4.5h1.25a.75.75 0 0 1 .75.75v1.44a.75.75 0 0 1-.22.53L4.75 9.5v4.75a1.75 1.75 0 0 1-1.75 1.75h-.5A1.75 1.75 0 0 1 .75 14.25V9.5L.22 8.97A.75.75 0 0 1 0 8.44V6a.75.75 0 0 1 .75-.75H2v-4.5A.75.75 0 0 1 2.75 0h1ZM3.5 1.5h-.75V5h.75V1.5Z"></path>
+          </svg>
+          <span>Mess Hall // Food Log</span>
+          <span class="Counter">1250-1400</span>
+        </button>
+
+        <button type="button" class="gh-tab-btn" data-nav-target="physique">
+          <svg viewBox="0 0 16 16" fill="currentColor">
+            <path d="M3.75 2h8.5c.966 0 1.75.784 1.75 1.75v8.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2Zm0 1.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-8.5a.25.25 0 0 0-.25-.25h-8.5Zm4.25 2a2.75 2.75 0 1 1 0 5.5 2.75 2.75 0 0 1 0-5.5Zm0 1.5a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5Z"></path>
+          </svg>
+          <span>📸 Physique Vault</span>
+          <span class="Counter" id="subnav-physique-counter">Private</span>
+        </button>
+
+        <button type="button" class="gh-tab-btn" data-nav-target="ranks">
+          <svg viewBox="0 0 16 16" fill="currentColor">
+            <path d="m8 0 1.669.864 1.858.282.842 1.68 1.457 1.189-.133 1.875.834 1.684-.967 1.612.133 1.875-1.612.967-.842 1.68-1.858.282L8 16l-1.669-.864-1.858-.282-.842-1.68-1.457-1.189.133-1.875-.834-1.684.967-1.612-.133-1.875 1.612-.967.842-1.68 1.858-.282L8 0Zm0 2.152L6.733 2.81l-1.41.214-.64 1.275-1.105.902.101 1.423-.633 1.278.734 1.223-.101 1.423 1.223.734.64 1.275 1.41.214L8 13.848l1.267-.656 1.41-.214.64-1.275 1.105-.902-.101-1.423.633-1.278-.734-1.223.101-1.423-1.223-.734-.64-1.275-1.41-.214L8 2.152Z"></path>
+          </svg>
+          <span>🎖️ Ranks & Medals</span>
+          <span class="Counter">Codex</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Main Dynamic Application Container -->
+    <main class="app-main">
+      <!-- ============================================================== -->
+      <!-- PAGE 1: OVERVIEW & HABITS DASHBOARD                            -->
+      <!-- ============================================================== -->
+            <!-- ============================================================== -->
+      <!-- PAGE 0: INTRODUCTION & WELCOME SCREEN                         -->
+      <!-- ============================================================== -->
+      <section id="view-intro" class="app-view active" aria-labelledby="intro-title">
+        <div class="intro-container">
+          <!-- Top Tag & Welcome Title -->
+          <div class="intro-header-banner">
+            <div class="intro-tagline-badge">
+              <span class="intro-badge-pulse"></span>
+              <span>PROTOCOL 001 // OFFICIAL ONBOARDING</span>
+            </div>
+            <h1 id="intro-title" class="intro-main-heading">
+              SID'S PERSONAL DEVELOPMENT SERVICES
+            </h1>
+            <p class="intro-sub-heading">
+              Home of <span class="brand-hindi">मुट्ठी</span> POLICE &mdash; The No-BS Self-Discipline, Daily Consistency & Workout Engine.
+            </p>
+          </div>
+
+          <!-- Main Interactive Image Button Frame -->
+          <div class="intro-card-wrap">
+            <button type="button" id="btn-intro-image" class="intro-image-button" aria-label="Click to Enter Mutthi Police App">
+              <div class="intro-img-frame">
+                <img src="intro.png" alt="Welcome to Sid's Personal Development Services" class="intro-portrait-img" />
+                <!-- Glowing Overlay Badge -->
+                <div class="intro-image-play-badge">
+                  <div class="intro-play-icon-circle">
+                    <svg viewBox="0 0 24 24" fill="currentColor" width="22" height="22">
+                      <polygon points="7 4 20 12 7 20 7 4"></polygon>
+                    </svg>
+                  </div>
+                  <div class="intro-play-text-group">
+                    <span class="intro-play-primary">CLICK IMAGE TO ENTER APP</span>
+                    <span class="intro-play-secondary">Initialize Mutthi Police HQ &rarr;</span>
+                  </div>
+                </div>
+              </div>
+            </button>
+
+            <!-- Direct CTA Action Row -->
+            <div class="intro-actions-row">
+              <button type="button" id="btn-intro-enter" class="btn btn-primary intro-cta-btn">
+                <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor">
+                  <path d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0ZM1.5 8a6.5 6.5 0 1 0 13 0 6.5 6.5 0 0 0-13 0Zm5-3.5 4.5 3.5-4.5 3.5v-7Z"></path>
+                </svg>
+                <span>Enter Mutthi Police HQ</span>
+                <span class="intro-key-hint">↵ Enter</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Core System Pillars Overview -->
+          <div class="intro-pillars-grid">
+            <div class="intro-pillar-card">
+              <div class="intro-pillar-icon">🛡️</div>
+              <div class="intro-pillar-content">
+                <h4>Days Without Gooning</h4>
+                <p>Track your unbroken streak from Cadet to Titan. No relapses, zero excuses.</p>
+              </div>
+            </div>
+
+            <div class="intro-pillar-card">
+              <div class="intro-pillar-icon">⚡</div>
+              <div class="intro-pillar-content">
+                <h4>6 Disciplines + Custom</h4>
+                <p>Execute cold showers, reading, clean diet, and add your own custom habits.</p>
+              </div>
+            </div>
+
+            <div class="intro-pillar-card">
+              <div class="intro-pillar-icon">🏋️‍♂️</div>
+              <div class="intro-pillar-content">
+                <h4>3-Day Gym Splits</h4>
+                <p>Push, Pull, and Legs workout tracking with week-over-week progressive overload.</p>
+              </div>
+            </div>
+
+            <div class="intro-pillar-card">
+              <div class="intro-pillar-icon">📊</div>
+              <div class="intro-pillar-content">
+                <h4>Discipline Analytics</h4>
+                <p>8-week and 6-month completion charts, 365-day heatmap and daily scoring.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-dashboard" class="app-view" aria-labelledby="dashboard-title">
+        <!-- Top Summary: Streak Tile & Daily Completion -->
+        <div class="repo-summary-grid">
+          <!-- Mutthi Police Record: Days Without Gooning -->
+          <div class="streak-box">
+            <div class="streak-top">
+              <span class="streak-badge-label">Days Without Gooning</span>
+              <span id="streak-tier-badge" class="gh-tier-pill">CADET // DAY ZERO</span>
+            </div>
+
+            <div class="streak-center">
+              <span id="streak-count-number" class="streak-number-huge">0</span>
+              <div class="streak-meta">
+                <span class="streak-meta-title">DAYS UNBROKEN</span>
+                <span id="streak-best-record" class="streak-meta-best">ALL-TIME BEST: 0 DAYS</span>
+              </div>
+            </div>
+
+            <div class="streak-bottom">
+              <span class="streak-quote">Discipline is your highest asset. No relapse allowed.</span>
+              <button type="button" id="btn-reset-streak" class="btn btn-danger btn-sm" title="Reset Gooning Streak to 0">
+                Reset Counter
+              </button>
+            </div>
+          </div>
+
+          <!-- Daily Protocol Execution Progress -->
+          <div class="progress-box">
+            <div>
+              <h2 class="progress-header-title">Daily Execution Protocol</h2>
+              <p class="progress-header-sub">6 core disciplines to maintain peak physical and mental clarity.</p>
+              
+              <div class="gh-progress-bar-wrap">
+                <div class="gh-progress-track">
+                  <div id="daily-progress-ring" class="gh-progress-fill" style="width: 0%;"></div>
+                </div>
+                <div class="gh-progress-stats">
+                  <span id="daily-progress-text"><strong>0 of 6</strong> completed (0%)</span>
+                  <span>Target: 100%</span>
+                </div>
+              </div>
+            </div>
+
+            <div style="font-size: 12px; color: var(--color-fg-muted); padding-top: 10px; border-top: 1px solid var(--color-border-muted);">
+              Every check is committed permanently to your local offline ledger.
+            </div>
+          </div>
+        </div>
+
+        <!-- RPG CADET → TITAN RANK & XP PROGRESSION BANNER -->
+        <div class="Box rpg-dashboard-banner" style="margin-bottom: 24px;">
+          <div class="Box-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <span id="rpg-rank-icon" class="rpg-rank-badge-icon">🪖</span>
+              <div>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <h3 class="Box-title" style="font-size: 14px;">RANK: <span id="rpg-rank-title" style="color: #8b949e;">CADET</span></h3>
+                  <span id="rpg-xp-text" class="rpg-xp-counter-pill">0 XP</span>
+                </div>
+                <div id="rpg-next-rank-text" style="font-size: 11px; color: var(--color-fg-muted); margin-top: 2px;">
+                  200 XP to 🔵 Enforcer (0%)
+                </div>
+              </div>
+            </div>
+            <div class="rpg-stats-right">
+              <span class="rpg-stat-chip">🚨 URGES INTERCEPTED: <strong id="rpg-urges-count" style="color: var(--color-danger-fg);">0 DEFEATED</strong></span>
+              <button type="button" id="btn-view-ranks-codex" class="btn btn-sm" style="font-size: 11px; padding: 3px 8px;">Rank Codex &rarr;</button>
+            </div>
+          </div>
+
+          <div class="Box-body" style="padding: 14px 16px;">
+            <!-- XP Progress Track -->
+            <div class="rpg-xp-track-container">
+              <div id="rpg-progress-bar" class="rpg-xp-fill" style="width: 0%;"></div>
+            </div>
+
+            <!-- Trophy Cabinet / Unlockable Badges -->
+            <div style="margin-top: 14px;">
+              <div style="font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-fg-muted); margin-bottom: 8px;">
+                🏆 Service Medals & Discipline Badges
+              </div>
+              <div id="rpg-badge-grid" class="rpg-badge-grid">
+                <!-- Populated dynamically by dashboard.js -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 6 Core Daily Habits Checklist (GitHub Task List Style) -->
+        <div class="Box">
+          <div class="Box-header">
+            <h3 class="Box-title">
+              <svg viewBox="0 0 16 16" fill="currentColor" width="16" height="16" style="color: var(--color-success-fg);">
+                <path d="M8 16A8 8 0 1 1 8 0a8 8 0 0 1 0 16Zm3.78-9.72a.751.751 0 0 0-.018-1.042.751.751 0 0 0-1.042-.018L6.75 9.19 5.28 7.72a.751.751 0 0 0-1.06 1.061l2 2a.751.751 0 0 0 1.06 0l4.5-4.5Z"></path>
+              </svg>
+              <span>Daily Protocol Checklist</span>
+            </h3>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span class="Counter" id="habits-counter-badge">6 Disciplines</span>
+              <button type="button" id="btn-add-custom-habit" class="btn btn-sm btn-primary" title="Add a custom daily discipline">
+                <svg viewBox="0 0 16 16" fill="currentColor" width="14" height="14">
+                  <path d="M7.75 2a.75.75 0 0 1 .75.75V7h4.25a.75.75 0 0 1 0 1.5H8.5v4.25a.75.75 0 0 1-1.5 0V8.5H2.75a.75.75 0 0 1 0-1.5H7V2.75A.75.75 0 0 1 7.75 2Z"></path>
+                </svg>
+                <span>Add Discipline</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="daily-habits-list" class="habits-list-group">
+            <!-- Injected dynamically by dashboard.js -->
+          </div>
+        </div>
+
+        <!-- GitHub 52-Week Contribution Activity Graph -->
+        <div class="Box" style="margin-top: 24px;">
+          <div class="Box-header">
+            <h3 class="Box-title">
+              <svg viewBox="0 0 16 16" fill="currentColor" width="16" height="16" style="color: var(--color-fg-muted);">
+                <path d="M1.75 0h12.5C15.216 0 16 .784 16 1.75v12.5A1.75 1.75 0 0 1 14.25 16H1.75A1.75 1.75 0 0 1 0 14.25V1.75C0 .784.784 0 1.75 0ZM1.5 1.75v12.5c0 .138.112.25.25.25h12.5a.25.25 0 0 0 .25-.25V1.75a.25.25 0 0 0-.25-.25H1.75a.25.25 0 0 0-.25.25ZM11.75 3a.75.75 0 0 1 .75.75v7.5a.75.75 0 0 1-1.5 0v-7.5a.75.75 0 0 1 .75-.75Zm-3.5 2a.75.75 0 0 1 .75.75v5.5a.75.75 0 0 1-1.5 0v-5.5a.75.75 0 0 1 .75-.75Zm-3.5 2a.75.75 0 0 1 .75.75v3.5a.75.75 0 0 1-1.5 0v-3.5a.75.75 0 0 1 .75-.75Z"></path>
+              </svg>
+              <span>Contribution Activity Heatmap</span>
+            </h3>
+            <span style="font-size: 12px; color: var(--color-fg-muted);">365 days of protocol consistency</span>
+          </div>
+
+          <div class="Box-body">
+            <div class="heatmap-scroll-wrap">
+              <div class="heatmap-table-layout">
+                <div class="heatmap-day-labels">
+                  <span>Mon</span>
+                  <span></span>
+                  <span>Wed</span>
+                  <span></span>
+                  <span>Fri</span>
+                  <span></span>
+                  <span>Sun</span>
+                </div>
+                <div class="heatmap-grid-col-wrap">
+                  <div id="heatmap-months" class="heatmap-months-header"></div>
+                  <div id="heatmap-grid" class="heatmap-cells-grid">
+                    <!-- 52 columns injected by dashboard.js -->
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="heatmap-footer-bar">
+              <span>Less</span>
+              <div class="legend-square l0"></div>
+              <div class="legend-square l1"></div>
+              <div class="legend-square l2"></div>
+              <div class="legend-square l3"></div>
+              <span>More</span>
+            </div>
+          </div>
+
+          <!-- GitHub Popover Tooltip -->
+          <div id="heatmap-tooltip" class="heatmap-tooltip-card"></div>
+        </div>
+      </section>
+
+      <!-- ============================================================== -->
+      <!-- PAGE 2: GYM WORKOUT LOG & PROGRESSION                          -->
+      <!-- ============================================================== -->
+      <section id="view-workout" class="app-view" aria-labelledby="workout-title">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; flex-wrap: wrap; gap: 12px;">
+          <div>
+            <h2 id="workout-title" style="font-size: 20px; font-weight: 600;">Gym Workout & Progressive Overload</h2>
+            <p id="workout-split-subtitle" style="font-size: 13px; color: var(--color-fg-muted);">Track compound lifts and week-over-week intensity progression</p>
+          </div>
+
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <input type="date" id="workout-session-date" class="btn btn-sm" style="font-family: var(--font-mono);" />
+            <button type="button" id="btn-toggle-weight-unit" class="btn btn-sm">UNIT: KG</button>
+            <button type="button" id="btn-view-workout-history" class="btn btn-sm">Past Logs</button>
+          </div>
+        </div>
+
+        <!-- 3-Day Split Navigation -->
+        <div id="workout-split-tabs" class="split-segmented-tabs">
+          <!-- Populated by workout.js: Day 1, Day 2, Day 3 -->
+        </div>
+
+        <!-- Exercises List -->
+        <div id="workout-exercises-list">
+          <!-- Populated with 5 exercises for the active split -->
+        </div>
+
+        <!-- Sticky Save Workout Bar -->
+        <div class="save-workout-bar">
+          <div>
+            <div class="save-meta-title" id="workout-split-title">CHEST & TRICEPS</div>
+            <div class="save-meta-sub">Auto-checks Habit #2 ("Did I go to gym or not?") upon saving</div>
+          </div>
+
+          <button type="button" id="btn-save-workout-session" class="btn btn-primary" style="padding: 8px 18px; font-size: 13px;">
+            <svg viewBox="0 0 16 16" fill="currentColor" width="14" height="14">
+              <path d="M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0Z"></path>
+            </svg>
+            Save Workout Session
+          </button>
+        </div>
+      </section>
+
+      <!-- ============================================================== -->
+      <!-- PAGE 3: DAILY NOTEWALL & SCORES                                -->
+      <!-- ============================================================== -->
+      <section id="view-notewall" class="app-view" aria-labelledby="notewall-title">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; flex-wrap: wrap; gap: 12px;">
+          <div>
+            <h2 id="notewall-title" style="font-size: 20px; font-weight: 600;">Daily Notewall & Performance Scores</h2>
+            <p style="font-size: 13px; color: var(--color-fg-muted);">Reflect, track neurological wellbeing, and record daily insights.</p>
+          </div>
+
+          <div>
+            <input type="date" id="journal-entry-date" class="btn btn-sm" style="font-family: var(--font-mono);" />
+          </div>
+        </div>
+
+        <div class="notewall-grid">
+          <!-- 3 Key Performance Sliders -->
+          <div class="Box">
+            <div class="Box-header">
+              <h3 class="Box-title">Key Performance Metrics (1–10)</h3>
+              <span style="font-size: 12px; color: var(--color-fg-muted);">Daily Calibration</span>
+            </div>
+
+            <div class="Box-body">
+              <!-- 1. Happiness Score -->
+              <div class="score-slider-group">
+                <div class="score-slider-top">
+                  <div class="score-label-wrap" style="color: #f0883e;">
+                    <span>😊 Happiness Score</span>
+                  </div>
+                  <span id="val-happiness" class="score-val-pill">7/10</span>
+                </div>
+                <input type="range" id="slider-happiness" class="cyber-range" min="1" max="10" step="1" value="7" />
+                <div id="badge-happiness" class="score-badge-desc">CONTENT / POSITIVE</div>
+              </div>
+
+              <!-- 2. Productiveness Score -->
+              <div class="score-slider-group">
+                <div class="score-slider-top">
+                  <div class="score-label-wrap" style="color: #58a6ff;">
+                    <span>⚡ Productiveness Score</span>
+                  </div>
+                  <span id="val-productiveness" class="score-val-pill">7/10</span>
+                </div>
+                <input type="range" id="slider-productiveness" class="cyber-range" min="1" max="10" step="1" value="7" />
+                <div id="badge-productiveness" class="score-badge-desc">EFFECTIVE / FOCUSED</div>
+              </div>
+
+              <!-- 3. Gym Efficiency Score -->
+              <div class="score-slider-group">
+                <div class="score-slider-top">
+                  <div class="score-label-wrap" style="color: #3fb950;">
+                    <span>🏋️ Gym Efficiency Score</span>
+                  </div>
+                  <span id="val-gym" class="score-val-pill">7/10</span>
+                </div>
+                <input type="range" id="slider-gym" class="cyber-range" min="1" max="10" step="1" value="7" />
+                <div id="badge-gym" class="score-badge-desc">SOLID HYPERTROPHY</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Markdown Journal Editor (GitHub Issue Comment Style) -->
+          <div class="Box">
+            <div class="Box-header">
+              <div class="journal-tabs-pill">
+                <button type="button" id="tab-journal-edit" class="journal-tab-toggle active">Write</button>
+                <button type="button" id="tab-journal-preview" class="journal-tab-toggle">Preview</button>
+              </div>
+              <span style="font-size: 11px; font-family: var(--font-mono); color: var(--color-fg-subtle);">Markdown Supported</span>
+            </div>
+
+            <div class="Box-body">
+              <!-- Quick Tag Chips -->
+              <div class="journal-tags-bar">
+                <button type="button" class="journal-tag-chip" data-tag="#Discipline">#Discipline</button>
+                <button type="button" class="journal-tag-chip" data-tag="#PR">#PR</button>
+                <button type="button" class="journal-tag-chip" data-tag="#CleanDiet">#CleanDiet</button>
+                <button type="button" class="journal-tag-chip" data-tag="#ExamPrep">#ExamPrep</button>
+                <button type="button" class="journal-tag-chip" data-tag="#Reflections">#Reflections</button>
+              </div>
+
+              <div>
+                <textarea 
+                  id="journal-content-input" 
+                  class="journal-textarea" 
+                  placeholder="Leave a daily reflection note... Supports Markdown (### Headings, - lists, **bold**, `code`)"
+                ></textarea>
+                <div id="journal-markdown-preview" class="markdown-preview-pane"></div>
+              </div>
+
+              <div style="display: flex; justify-content: flex-end; margin-top: 12px;">
+                <button type="button" id="btn-save-journal-entry" class="btn btn-primary">
+                  Save Entry & Scores
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- History Log of Past Entries -->
+        <div class="Box">
+          <div class="Box-header">
+            <h3 class="Box-title">Journal History & Past Ratings</h3>
+            <input type="search" id="journal-history-search" class="btn btn-sm" style="width: 220px; font-family: var(--font-sans);" placeholder="Filter reflections & tags..." />
+          </div>
+
+          <div id="journal-history-list">
+            <!-- Injected by notewall.js -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================== -->
+      <!-- PAGE 4: DISCIPLINE & CONSISTENCY ANALYTICS                     -->
+      <!-- ============================================================== -->
+      <section id="view-analytics" class="app-view" aria-labelledby="analytics-title">
+        <!-- Top Stats Row -->
+        <div class="analytics-stats-grid">
+          <div class="analytics-stat-card">
+            <span class="analytics-stat-label">30-Day Execution Rate</span>
+            <span id="analytics-stat-rate" class="analytics-stat-num">0%</span>
+            <span class="analytics-stat-hint">Overall consistency across all disciplines</span>
+          </div>
+
+          <div class="analytics-stat-card">
+            <span class="analytics-stat-label">Current / Best Streak</span>
+            <span id="analytics-stat-streak" class="analytics-stat-num">0d</span>
+            <span class="analytics-stat-hint">Unbroken gooning discipline baseline</span>
+          </div>
+
+          <div class="analytics-stat-card">
+            <span class="analytics-stat-label">30-Day Check-Ins</span>
+            <span id="analytics-stat-total" class="analytics-stat-num">0</span>
+            <span class="analytics-stat-hint">Total disciplines executed in last month</span>
+          </div>
+
+          <div class="analytics-stat-card">
+            <span class="analytics-stat-label">Strongest Discipline</span>
+            <span id="analytics-stat-top" class="analytics-stat-highlight" style="color: var(--color-success-fg);">None</span>
+            <span class="analytics-stat-hint">Highest commitment score</span>
+          </div>
+
+          <div class="analytics-stat-card">
+            <span class="analytics-stat-label">Needs Focus</span>
+            <span id="analytics-stat-lowest" class="analytics-stat-highlight" style="color: var(--color-attention-fg);">None</span>
+            <span class="analytics-stat-hint">Lowest retention discipline</span>
+          </div>
+        </div>
+
+        <!-- Primary Interactive Chart Box -->
+        <div class="Box" style="margin-top: 20px;">
+          <div class="Box-header">
+            <div>
+              <h3 class="Box-title" id="analytics-chart-title">
+                <svg viewBox="0 0 16 16" fill="currentColor" width="16" height="16" style="color: var(--color-success-fg);">
+                  <path d="M1.5 1.75V13.5h13a.75.75 0 0 1 0 1.5H.75a.75.75 0 0 1-.75-.75V1.75a.75.75 0 0 1 1.5 0Zm14.28 2.53-5.25 5.25a.75.75 0 0 1-1.06 0L7 7.06 2.78 11.28a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042l4.75-4.75a.75.75 0 0 1 1.06 0L10 7.94l4.72-4.72a.749.749 0 0 1 1.275.326.749.749 0 0 1-.215.734Z"></path>
+                </svg>
+                <span>Weekly Discipline Completion Rates</span>
+              </h3>
+              <p id="analytics-chart-sub" style="font-size: 12px; color: var(--color-fg-muted); margin-top: 2px;">
+                Average daily habit completion percentage per 7-day training cycle.
+              </p>
+            </div>
+
+            <!-- Segmented Range Switcher -->
+            <div class="analytics-range-pills">
+              <button type="button" id="btn-analytics-weekly" class="btn btn-sm active">Weekly (8 Weeks)</button>
+              <button type="button" id="btn-analytics-monthly" class="btn btn-sm">Monthly (6 Months)</button>
+            </div>
+          </div>
+
+          <div class="Box-body" style="position: relative; padding: 20px 16px;">
+            <!-- Canvas -->
+            <div class="analytics-canvas-wrap">
+              <canvas id="analytics-primary-canvas" style="width: 100%; height: 240px; display: block;"></canvas>
+            </div>
+
+            <!-- Interactive Hover Tooltip -->
+            <div id="analytics-chart-tooltip" class="analytics-chart-tooltip" style="display: none;"></div>
+          </div>
+        </div>
+
+        <!-- Two Column Section: Habit Breakdown & Weekly Matrix -->
+        <div class="analytics-grid-two">
+          <!-- 28-Day Habit Performance Breakdown -->
+          <div class="Box">
+            <div class="Box-header">
+              <h3 class="Box-title">
+                <svg viewBox="0 0 16 16" fill="currentColor" width="16" height="16" style="color: var(--color-accent-fg);">
+                  <path d="M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8Z"></path>
+                  <path d="m11.78 6.22-4.25 4.25a.75.75 0 0 1-1.06 0L4.22 8.22a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018L7 8.94l3.72-3.72a.749.749 0 0 1 1.06 1.06Z"></path>
+                </svg>
+                <span>28-Day Habit Consistency Breakdown</span>
+              </h3>
+              <span style="font-size: 12px; color: var(--color-fg-muted);">Past 4 weeks performance</span>
+            </div>
+            <div class="Box-body" style="padding: 12px 16px;">
+              <div id="analytics-breakdown-list" class="analytics-breakdown-list">
+                <!-- Injected dynamically by analytics.js -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Current Week Matrix -->
+          <div class="Box">
+            <div class="Box-header">
+              <h3 class="Box-title">
+                <svg viewBox="0 0 16 16" fill="currentColor" width="16" height="16" style="color: var(--color-fg-muted);">
+                  <path d="M4.75 0a.75.75 0 0 1 .75.75V2h5V.75a.75.75 0 0 1 1.5 0V2h1.25c.966 0 1.75.784 1.75 1.75v10.5A1.75 1.75 0 0 1 13.25 16H2.75A1.75 1.75 0 0 1 1 14.25V3.75C1 2.784 1.784 2 2.75 2H4V.75A.75.75 0 0 1 4.75 0ZM2.5 7.5v6.75c0 .138.112.25.25.25h10.5a.25.25 0 0 0 .25-.25V7.5Zm10.75-2V3.75a.25.25 0 0 0-.25-.25H2.75a.25.25 0 0 0-.25.25V5.5Z"></path>
+                </svg>
+                <span>Current Week Execution Matrix</span>
+              </h3>
+              <span style="font-size: 12px; color: var(--color-fg-muted);">Mon – Sun accountability</span>
+            </div>
+            <div class="Box-body" style="padding: 12px 16px;">
+              <div id="analytics-weekly-matrix" class="analytics-matrix-wrap">
+                <!-- Injected dynamically by analytics.js -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+          <!-- ============================================================== -->
+      <!-- PAGE 5: MESS HALL // NUTRITION & CALORIE TRACKER              -->
+      <!-- ============================================================== -->
+      <section id="view-nutrition" class="app-view" aria-labelledby="nutrition-title">
+        <!-- Top Toolbar: Date Navigation & Fast Actions -->
+        <div class="nutrition-topbar Box">
+          <div class="nutrition-date-controller">
+            <button type="button" id="btn-nutrition-prev-date" class="btn btn-sm" title="Previous Day">
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor"><path d="M9.78 12.78a.75.75 0 0 1-1.06 0L4.47 8.53a.75.75 0 0 1 0-1.06l4.25-4.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042L6.06 8l3.72 3.72a.75.75 0 0 1 0 1.06Z"></path></svg>
+            </button>
+            <div id="nutrition-date-label" class="nutrition-date-heading">
+              <!-- Dynamically populated by nutrition.js -->
+            </div>
+            <button type="button" id="btn-nutrition-next-date" class="btn btn-sm" title="Next Day">
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor"><path d="M6.22 3.22a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L9.94 8 6.22 4.28a.75.75 0 0 1 0-1.06Z"></path></svg>
+            </button>
+            <button type="button" id="btn-nutrition-today-date" class="btn btn-sm">Jump to Today</button>
+          </div>
+
+          <div class="nutrition-topbar-actions">
+            <button type="button" class="btn btn-sm btn-primary" data-log-meal="meal1">
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor"><path d="M7.75 2a.75.75 0 0 1 .75.75V7h4.25a.75.75 0 0 1 0 1.5H8.5v4.25a.75.75 0 0 1-1.5 0V8.5H2.75a.75.75 0 0 1 0-1.5H7V2.75A.75.75 0 0 1 7.75 2Z"></path></svg>
+              <span>+ Log Food</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 1,250 – 1,400 CALORIE DEFICIT GAUGE CARD -->
+        <div class="Box nutrition-gauge-box">
+          <div class="Box-header" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" style="color: #39d353;">
+                <path d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0ZM1.5 8a6.5 6.5 0 1 0 13 0 6.5 6.5 0 0 0-13 0Zm7-5.5a.75.75 0 0 1 .75.75v4.25h2a.75.75 0 0 1 0 1.5h-2.75a.75.75 0 0 1-.75-.75V3.25A.75.75 0 0 1 8.5 2.5Z"></path>
+              </svg>
+              <h3 class="Box-title">Daily Calorie Target Meter</h3>
+            </div>
+            <div id="nutrition-status-pill" class="nutrition-status-badge">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+
+          <div class="Box-body" style="padding: 20px;">
+            <div class="gauge-readout-row">
+              <div class="gauge-main-stat">
+                <span id="nutrition-gauge-current" class="gauge-large-num">0 kcal</span>
+                <span id="nutrition-gauge-target-range" class="gauge-sub-target">1250 – 1400 kcal target</span>
+              </div>
+              <div id="nutrition-status-delta" class="gauge-delta-stat">
+                1250 kcal remaining to reach floor
+              </div>
+            </div>
+
+            <!-- Visual Multi-Zone Progress Track -->
+            <div class="gauge-bar-track-wrap">
+              <div class="gauge-bar-track">
+                <div id="nutrition-gauge-fill" class="gauge-bar-fill" style="width: 0%;"></div>
+                <!-- 1250 - 1400 Deficit Sweet Spot Zone Overlay -->
+                <div class="gauge-sweet-spot-zone" title="Target Zone: 1,250 - 1,400 kcal">
+                  <span class="zone-label">SWEET SPOT (1250 - 1400)</span>
+                </div>
+              </div>
+              <div class="gauge-scale-legend">
+                <span>0</span>
+                <span>600</span>
+                <span class="legend-floor">1,250 (Floor)</span>
+                <span class="legend-ceiling">1,400 (Ceiling)</span>
+                <span>1,750+</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 MACRO STAT CARDS -->
+        <div class="macro-stats-grid">
+          <div class="macro-card Box">
+            <div class="macro-card-top">
+              <span class="macro-icon">🔥</span>
+              <span class="macro-title">TOTAL CALORIES</span>
+            </div>
+            <div id="macro-val-calories" class="macro-number">0</div>
+            <div id="macro-sub-calories" class="macro-sub">Goal: 1250-1400 kcal</div>
+          </div>
+
+          <div class="macro-card Box">
+            <div class="macro-card-top">
+              <span class="macro-icon">🥩</span>
+              <span class="macro-title">PROTEIN</span>
+            </div>
+            <div id="macro-val-protein" class="macro-number" style="color: #39d353;">0g</div>
+            <div id="macro-sub-protein" class="macro-sub">0% of 120g target</div>
+          </div>
+
+          <div class="macro-card Box">
+            <div class="macro-card-top">
+              <span class="macro-icon">🍚</span>
+              <span class="macro-title">CARBS</span>
+            </div>
+            <div id="macro-val-carbs" class="macro-number" style="color: #58a6ff;">0g</div>
+            <div id="macro-sub-carbs" class="macro-sub">Refuel energy</div>
+          </div>
+
+          <div class="macro-card Box">
+            <div class="macro-card-top">
+              <span class="macro-icon">🥦</span>
+              <span class="macro-title">DIETARY FIBER</span>
+            </div>
+            <div id="macro-val-fiber" class="macro-number" style="color: #d29922;">0g</div>
+            <div id="macro-sub-fiber" class="macro-sub">30g daily goal</div>
+          </div>
+        </div>
+
+        <!-- POLICE VERDICT: CLEAN VS CONTRABAND JUNK RATIO -->
+        <div class="Box quality-ratio-box">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span style="font-size: 16px;">👮‍♂️</span>
+              <strong style="font-size: 13px; color: var(--color-fg-default);">Mutthi Police Nutrition Inspection</strong>
+            </div>
+            <span id="nutrition-quality-ratio" class="quality-ratio-pct">100% Clean</span>
+          </div>
+
+          <div class="quality-split-track">
+            <div id="nutrition-quality-bar-clean" class="quality-bar-clean" style="width: 100%;" title="Clean Food"></div>
+            <div id="nutrition-quality-bar-junk" class="quality-bar-junk" style="width: 0%;" title="Contraband Junk"></div>
+          </div>
+
+          <div id="nutrition-police-verdict" class="police-verdict-banner">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+
+        <!-- 1-CLICK QUICK STAPLES STRIP -->
+        <div class="Box presets-box">
+          <div class="Box-header" style="padding: 10px 16px;">
+            <h4 class="Box-title" style="font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-fg-muted);">
+              ⚡ 1-Click Common Staples (Speed Log)
+            </h4>
+          </div>
+          <div class="Box-body" style="padding: 12px 16px;">
+            <div id="nutrition-presets-strip" class="nutrition-presets-strip">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 MEAL CARDS (Meal 1, Meal 2, Meal 3, Snacks) -->
+        <div class="meals-grid-container">
+          <!-- MEAL 1 -->
+          <div class="Box meal-card">
+            <div class="Box-header meal-header">
+              <div class="meal-title-wrap">
+                <span class="meal-icon">🍳</span>
+                <div>
+                  <h3 class="Box-title">Meal 1</h3>
+                  <span class="meal-subtitle">Breakfast / Fast-Break</span>
+                </div>
+              </div>
+              <div class="meal-header-right">
+                <div id="meal1-subtotal-badge" class="meal-subtotal-chip">0 kcal</div>
+                <button type="button" class="btn btn-sm" data-log-meal="meal1">+ Log</button>
+              </div>
+            </div>
+            <div class="Box-body meal-body">
+              <div id="meal1-items-list" class="food-items-list"></div>
+            </div>
+          </div>
+
+          <!-- MEAL 2 -->
+          <div class="Box meal-card">
+            <div class="Box-header meal-header">
+              <div class="meal-title-wrap">
+                <span class="meal-icon">🥗</span>
+                <div>
+                  <h3 class="Box-title">Meal 2</h3>
+                  <span class="meal-subtitle">Midday Fuel / Lunch</span>
+                </div>
+              </div>
+              <div class="meal-header-right">
+                <div id="meal2-subtotal-badge" class="meal-subtotal-chip">0 kcal</div>
+                <button type="button" class="btn btn-sm" data-log-meal="meal2">+ Log</button>
+              </div>
+            </div>
+            <div class="Box-body meal-body">
+              <div id="meal2-items-list" class="food-items-list"></div>
+            </div>
+          </div>
+
+          <!-- MEAL 3 -->
+          <div class="Box meal-card">
+            <div class="Box-header meal-header">
+              <div class="meal-title-wrap">
+                <span class="meal-icon">🍗</span>
+                <div>
+                  <h3 class="Box-title">Meal 3</h3>
+                  <span class="meal-subtitle">Dinner / Night Recovery</span>
+                </div>
+              </div>
+              <div class="meal-header-right">
+                <div id="meal3-subtotal-badge" class="meal-subtotal-chip">0 kcal</div>
+                <button type="button" class="btn btn-sm" data-log-meal="meal3">+ Log</button>
+              </div>
+            </div>
+            <div class="Box-body meal-body">
+              <div id="meal3-items-list" class="food-items-list"></div>
+            </div>
+          </div>
+
+          <!-- SNACKS & EXTRAS -->
+          <div class="Box meal-card">
+            <div class="Box-header meal-header">
+              <div class="meal-title-wrap">
+                <span class="meal-icon">🍎</span>
+                <div>
+                  <h3 class="Box-title">Snacks & Extras</h3>
+                  <span class="meal-subtitle">Whey, Fruit, Hydration</span>
+                </div>
+              </div>
+              <div class="meal-header-right">
+                <div id="snacks-subtotal-badge" class="meal-subtotal-chip">0 kcal</div>
+                <button type="button" class="btn btn-sm" data-log-meal="snacks">+ Log</button>
+              </div>
+            </div>
+            <div class="Box-body meal-body">
+              <div id="snacks-items-list" class="food-items-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- DAILY FOOD VLOG / DIARY NOTES -->
+        <div class="Box" style="margin-top: 24px;">
+          <div class="Box-header">
+            <h3 class="Box-title">
+              <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor">
+                <path d="M0 3.75C0 2.784.784 2 1.75 2h12.5c.966 0 1.75.784 1.75 1.75v8.5A1.75 1.75 0 0 1 14.25 14H1.75A1.75 1.75 0 0 1 0 12.25Zm1.75-.25a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h12.5a.25.25 0 0 0 .25-.25v-8.5a.25.25 0 0 0-.25-.25ZM3.5 6a.75.75 0 0 1 .75-.75h7.5a.75.75 0 0 1 0 1.5h-7.5A.75.75 0 0 1 3.5 6Zm0 3a.75.75 0 0 1 .75-.75h4.5a.75.75 0 0 1 0 1.5h-4.5A.75.75 0 0 1 3.5 9Z"></path>
+              </svg>
+              <span>Daily Food Vlog & Energy Diary</span>
+            </h3>
+            <span style="font-size: 12px; color: var(--color-fg-muted);">Cravings, fullness, and digestion log</span>
+          </div>
+          <div class="Box-body" style="padding: 16px;">
+            <div style="display: flex; gap: 12px; margin-bottom: 12px; flex-wrap: wrap;">
+              <label style="font-size: 12px; color: var(--color-fg-muted); display: flex; align-items: center; gap: 8px;">
+                <span>Daily Hunger Rating:</span>
+                <select id="nutrition-hunger-select" class="form-control" style="width: auto; padding: 4px 8px; font-size: 12px;">
+                  <option value="1">1 - Satiated / Full</option>
+                  <option value="2">2 - Comfortable</option>
+                  <option value="3" selected>3 - Moderate / Normal</option>
+                  <option value="4">4 - High Hunger</option>
+                  <option value="5">5 - Ravenous / Cravings high</option>
+                </select>
+              </label>
+            </div>
+            <textarea id="nutrition-vlog-input" class="form-control" rows="3" placeholder="Note how meals felt today, energy levels during workout, water intake (e.g. 'Felt great on 1350 cals, zero sugar cravings, chicken breast was very filling')..."></textarea>
+            <div style="margin-top: 12px; display: flex; justify-content: flex-end;">
+              <button type="button" id="btn-save-nutrition-vlog" class="btn btn-primary btn-sm">Save Diary Note</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    
+      <!-- ============================================================== -->
+      <!-- PAGE 6: PHYSIQUE VAULT // OFFLINE PRIVATE PHOTO LOG           -->
+      <!-- ============================================================== -->
+      <section id="view-physique" class="app-view" aria-labelledby="physique-title">
+        <!-- Top Stats Strip -->
+        <div class="repo-summary-grid" style="margin-bottom: 24px;">
+          <div class="streak-box">
+            <div class="streak-top">
+              <span class="streak-badge-label">Physique Ledger</span>
+              <span class="gh-tier-pill" style="border-color: rgba(57, 211, 83, 0.4); background: rgba(57, 211, 83, 0.15); color: #39d353;">100% PRIVATE</span>
+            </div>
+            <div class="streak-center">
+              <span id="physique-stat-photos" class="streak-number-huge">0</span>
+              <div class="streak-meta">
+                <span class="streak-meta-title">PHOTOS ARCHIVED</span>
+                <span style="font-size: 11px; color: var(--color-fg-muted);">Stored offline in IndexedDB</span>
+              </div>
+            </div>
+            <div class="streak-bottom">
+              <span class="streak-quote">The camera never lies. Visual body recomposition ledger.</span>
+            </div>
+          </div>
+
+          <div class="progress-box">
+            <div>
+              <h2 class="progress-header-title">Bodyweight Metric Tracker</h2>
+              <p class="progress-header-sub">Track scale weight alongside photo check-ins.</p>
+
+              <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 14px;">
+                <div class="physique-metric-card">
+                  <span class="physique-metric-lbl">CURRENT</span>
+                  <strong id="physique-stat-weight" class="physique-metric-val">–</strong>
+                </div>
+                <div class="physique-metric-card">
+                  <span class="physique-metric-lbl">STARTING</span>
+                  <strong id="physique-stat-first-weight" class="physique-metric-val">–</strong>
+                </div>
+                <div class="physique-metric-card">
+                  <span class="physique-metric-lbl">NET DELTA</span>
+                  <strong id="physique-stat-delta" class="physique-metric-val">–</strong>
+                </div>
+              </div>
+            </div>
+            <div style="font-size: 11px; color: var(--color-fg-muted); padding-top: 10px; border-top: 1px solid var(--color-border-muted);">
+              Photos never leave your device. Zero server upload.
+            </div>
+          </div>
+        </div>
+
+        <!-- Before & After Interactive Slider -->
+        <div class="Box" id="physique-comparison-section" style="margin-bottom: 24px;">
+          <div class="Box-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+            <h3 class="Box-title">
+              <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor">
+                <path d="M7.75 2a.75.75 0 0 1 .75.75v10.5a.75.75 0 0 1-1.5 0V2.75A.75.75 0 0 1 7.75 2ZM3.75 5a.75.75 0 0 0 0 1.5h1.5a.75.75 0 0 0 0-1.5h-1.5Zm0 4.5a.75.75 0 0 0 0 1.5h1.5a.75.75 0 0 0 0-1.5h-1.5Zm7-4.5a.75.75 0 0 0 0 1.5h1.5a.75.75 0 0 0 0-1.5h-1.5Zm0 4.5a.75.75 0 0 0 0 1.5h1.5a.75.75 0 0 0 0-1.5h-1.5Z"></path>
+              </svg>
+              <span>Before & After Drag Comparison</span>
+            </h3>
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <label style="font-size: 12px; color: var(--color-fg-muted);">Before:
+                <select id="compare-before-select" class="form-control" style="padding: 2px 6px; font-size: 11px; width: auto; display: inline-block;"></select>
+              </label>
+              <label style="font-size: 12px; color: var(--color-fg-muted);">After:
+                <select id="compare-after-select" class="form-control" style="padding: 2px 6px; font-size: 11px; width: auto; display: inline-block;"></select>
+              </label>
+            </div>
+          </div>
+          <div class="Box-body" style="padding: 16px;">
+            <div id="compare-wrap" class="compare-slider-container">
+              <img id="compare-after-img" class="compare-img compare-img-after" alt="After photo" />
+              <img id="compare-before-img" class="compare-img compare-img-before" alt="Before photo" />
+              <div id="compare-slider-divider" class="compare-divider"></div>
+              <div id="compare-slider-handle" class="compare-handle" title="Drag to compare">
+                <span>◀ ▶</span>
+              </div>
+            </div>
+            <div style="text-align: center; margin-top: 8px; font-size: 11px; color: var(--color-fg-muted);">
+              Drag the slider handle left/right to reveal Before (left) vs After (right)
+            </div>
+          </div>
+        </div>
+
+        <!-- Upload New Physique Photo Card -->
+        <div class="Box" style="margin-bottom: 24px;">
+          <div class="Box-header">
+            <h3 class="Box-title">
+              <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor">
+                <path d="M7.75 2a.75.75 0 0 1 .75.75v4.5h4.25a.75.75 0 0 1 0 1.5H8.5v4.25a.75.75 0 0 1-1.5 0V8.5H2.75a.75.75 0 0 1 0-1.5H7V2.75A.75.75 0 0 1 7.75 2Z"></path>
+              </svg>
+              <span>Commit Physique Check-In</span>
+            </h3>
+            <span style="font-size: 12px; color: var(--color-fg-muted);">Add new progress photo</span>
+          </div>
+          <div class="Box-body" style="padding: 16px;">
+            <div class="physique-upload-form-grid">
+              <div>
+                <label class="form-label" for="physique-upload-input">Select Photo File *</label>
+                <input type="file" id="physique-upload-input" accept="image/*" class="form-control" />
+                <div style="margin-top: 10px; text-align: center;">
+                  <img id="physique-upload-preview" class="physique-preview-img" style="display: none;" alt="Preview" />
+                </div>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 12px;">
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;">
+                  <div>
+                    <label class="form-label" for="physique-upload-angle">Pose / Angle</label>
+                    <select id="physique-upload-angle" class="form-control">
+                      <option value="front">🔵 Front (Relaxed/Flexed)</option>
+                      <option value="side">🟡 Side Profile</option>
+                      <option value="back">🔴 Back View</option>
+                      <option value="other">⚪ Other</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="form-label" for="physique-upload-weight">Bodyweight (kg)</label>
+                    <input type="number" id="physique-upload-weight" class="form-control" step="0.1" placeholder="e.g. 74.5" />
+                  </div>
+                </div>
+
+                <div>
+                  <label class="form-label" for="physique-upload-note">Notes (Optional)</label>
+                  <input type="text" id="physique-upload-note" class="form-control" placeholder="e.g. Morning fasted, post-leg day, feeling tighter waist" />
+                </div>
+
+                <div style="margin-top: auto; display: flex; justify-content: flex-end;">
+                  <button type="button" id="btn-physique-upload" class="btn btn-primary">Save Check-In to Vault</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Photo Gallery Timeline -->
+        <div class="Box">
+          <div class="Box-header">
+            <h3 class="Box-title">
+              <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor">
+                <path d="M1.75 2.5a.25.25 0 0 0-.25.25v10.5c0 .138.112.25.25.25h12.5a.25.25 0 0 0 .25-.25V2.75a.25.25 0 0 0-.25-.25H1.75ZM0 2.75C0 1.784.784 1 1.75 1h12.5C15.216 1 16 1.784 16 2.75v10.5A1.75 1.75 0 0 1 14.25 15H1.75A1.75 1.75 0 0 1 0 13.25V2.75Zm13.78 8.03-3.25-3.25a.75.75 0 0 0-1.06 0L6.5 10.53 4.28 8.31a.75.75 0 0 0-1.06 0l-1.72 1.72V3.5a.5.5 0 0 1 .5-.5h12a.5.5 0 0 1 .5.5v7.28ZM5.5 6a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Z"></path>
+              </svg>
+              <span>Timeline Archive</span>
+            </h3>
+            <span style="font-size: 12px; color: var(--color-fg-muted);">Historical visual gallery</span>
+          </div>
+          <div class="Box-body" style="padding: 16px;">
+            <div id="physique-gallery-grid" class="physique-gallery-grid">
+              <!-- Dynamically populated by physique.js -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+    
+      <!-- ============================================================== -->
+      <!-- PAGE 7: RANKS & BADGES CODEX // CAREER SERVICE RECORD          -->
+      <!-- ============================================================== -->
+      <section id="view-ranks" class="app-view" aria-labelledby="ranks-title">
+        <!-- Player Dossier Header Card -->
+        <div class="repo-summary-grid" style="margin-bottom: 24px;">
+          <div class="streak-box dossier-streak-box">
+            <div class="streak-top">
+              <span class="streak-badge-label">Active Commission</span>
+              <span class="gh-tier-pill" style="border-color: rgba(163, 113, 247, 0.4); background: rgba(163, 113, 247, 0.15); color: #a371f7;">SERVICE RECORD</span>
+            </div>
+            <div class="streak-center" style="gap: 16px;">
+              <span id="dossier-rank-icon" class="dossier-rank-icon-huge">🪖</span>
+              <div class="streak-meta">
+                <span id="dossier-rank-title" class="dossier-rank-title-large">CADET</span>
+                <span id="dossier-total-xp" class="dossier-xp-large">0 XP ACCUMULATED</span>
+              </div>
+            </div>
+            <div class="streak-bottom" style="flex-direction: column; align-items: stretch; gap: 8px;">
+              <div class="rpg-xp-track-container" style="margin-bottom: 0;">
+                <div id="dossier-progress-bar" class="rpg-xp-fill" style="width: 0%;"></div>
+              </div>
+              <div id="dossier-next-rank-text" style="font-size: 11px; color: var(--color-fg-muted); text-align: right;">
+                200 XP to 🔵 Enforcer (0%)
+              </div>
+            </div>
+          </div>
+
+          <div class="progress-box">
+            <div>
+              <h2 class="progress-header-title">Career Milestones</h2>
+              <p class="progress-header-sub">Lifetime metrics achieved under Mutthi Police protocol.</p>
+
+              <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 14px;">
+                <div class="physique-metric-card">
+                  <span class="physique-metric-lbl">MEDALS UNLOCKED</span>
+                  <strong id="dossier-badges-count" class="physique-metric-val" style="color: #d29922;">0 / 7</strong>
+                </div>
+                <div class="physique-metric-card">
+                  <span class="physique-metric-lbl">URGES DEFEATED</span>
+                  <strong id="dossier-urges-count" class="physique-metric-val" style="color: #f85149;">0</strong>
+                </div>
+              </div>
+            </div>
+            <div style="font-size: 11px; color: var(--color-fg-muted); padding-top: 10px; border-top: 1px solid var(--color-border-muted);">
+              Every check-in, heavy set, and rejected impulse builds your permanent rank score.
+            </div>
+          </div>
+        </div>
+
+        <!-- The XP Economy Rules Box -->
+        <div class="Box" style="margin-bottom: 24px;">
+          <div class="Box-header">
+            <h3 class="Box-title">
+              <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor">
+                <path d="M8 16A8 8 0 1 1 8 0a8 8 0 0 1 0 16Zm.75-11.25a.75.75 0 0 0-1.5 0v.548A3.003 3.003 0 0 0 5.25 8c0 1.488 1.085 2.73 2.5 2.952V12.5a.75.75 0 0 0 1.5 0v-.548A3.003 3.003 0 0 0 10.75 9c0-1.488-1.085-2.73-2.5-2.952V4.75ZM6.75 8a1.5 1.5 0 0 1 1.5-1.5v3A1.5 1.5 0 0 1 6.75 8Zm2.5 1a1.5 1.5 0 0 1-1.5 1.5v-3A1.5 1.5 0 0 1 9.25 9Z"></path>
+              </svg>
+              <span>The XP Economy — How Rank Is Earned</span>
+            </h3>
+            <span style="font-size: 12px; color: var(--color-fg-muted);">Daily actions generate permanent XP ledger</span>
+          </div>
+          <div class="Box-body" style="padding: 16px;">
+            <div class="xp-economy-grid">
+              <div class="xp-rule-card">
+                <div class="xp-rule-badge">+10 XP</div>
+                <div class="xp-rule-info">
+                  <strong>Daily Discipline Check-In</strong>
+                  <p>Awarded per habit checked off (up to +60 XP/day for all 6 disciplines).</p>
+                </div>
+              </div>
+              <div class="xp-rule-card">
+                <div class="xp-rule-badge">+30 XP</div>
+                <div class="xp-rule-info">
+                  <strong>Gym Workout Executed</strong>
+                  <p>Awarded each time a Push, Pull, or Legs workout session is logged.</p>
+                </div>
+              </div>
+              <div class="xp-rule-card">
+                <div class="xp-rule-badge">+25 XP</div>
+                <div class="xp-rule-info">
+                  <strong>Deficit Target Locked (1250–1400 kcal)</strong>
+                  <p>Awarded each day your total calories hit the sweet spot deficit zone.</p>
+                </div>
+              </div>
+              <div class="xp-rule-card">
+                <div class="xp-rule-badge" style="background: rgba(248, 81, 73, 0.15); color: #f85149; border-color: rgba(248, 81, 73, 0.4);">+50 XP</div>
+                <div class="xp-rule-info">
+                  <strong>Urge Intercepted & Destroyed</strong>
+                  <p>Awarded when you trigger the Panic protocol and claim victory over the craving.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- The 6 Officer Rank Tiers Ladder -->
+        <div class="Box" style="margin-bottom: 24px;">
+          <div class="Box-header">
+            <h3 class="Box-title">
+              <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor">
+                <path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.75.75 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z"></path>
+              </svg>
+              <span>The 6 Officer Rank Tiers (Cadet &rarr; Titan)</span>
+            </h3>
+            <span style="font-size: 12px; color: var(--color-fg-muted);">Career progression hierarchy</span>
+          </div>
+          <div class="Box-body" style="padding: 16px;">
+            <div id="ranks-ladder-list" class="ranks-ladder-list">
+              <!-- Injected dynamically by ranks.js -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Full Trophy Cabinet & Badges Showcase -->
+        <div class="Box">
+          <div class="Box-header">
+            <h3 class="Box-title">
+              <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor">
+                <path d="M3.75 2h8.5c.966 0 1.75.784 1.75 1.75v8.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2Zm0 1.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-8.5a.25.25 0 0 0-.25-.25h-8.5Zm4.25 2a2.75 2.75 0 1 1 0 5.5 2.75 2.75 0 0 1 0-5.5Z"></path>
+              </svg>
+              <span>Trophy Cabinet & Service Medals</span>
+            </h3>
+            <span style="font-size: 12px; color: var(--color-fg-muted);">All 7 unlockable discipline medals</span>
+          </div>
+          <div class="Box-body" style="padding: 16px;">
+            <div id="ranks-badges-full-grid" class="ranks-badges-full-grid">
+              <!-- Injected dynamically by ranks.js -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Mobile Bottom Navigation Dock -->
+    <nav class="mobile-nav-dock" aria-label="Mobile Navigation">
+      <button type="button" class="mobile-nav-btn active" data-nav-target="intro">
+        <svg viewBox="0 0 16 16" fill="currentColor">
+          <path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8Zm8-6.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM6.5 5.5v5l4.5-2.5-4.5-2.5Z"></path>
+        </svg>
+        <span>Intro</span>
+      </button>
+
+      <button type="button" class="mobile-nav-btn" data-nav-target="dashboard">
+        <svg viewBox="0 0 16 16" fill="currentColor">
+          <path d="M0 1.75C0 .784.784 0 1.75 0h12.5C15.216 0 16 .784 16 1.75v12.5A1.75 1.75 0 0 1 14.25 16H1.75A1.75 1.75 0 0 1 0 14.25Zm1.75-.25a.25.25 0 0 0-.25.25v12.5c0 .138.112.25.25.25H6.5v-6H1.5V7H6.5V1.5Zm12.5 0H8v13h6.25a.25.25 0 0 0 .25-.25Z"></path>
+        </svg>
+        <span>Overview</span>
+      </button>
+
+      <button type="button" class="mobile-nav-btn" data-nav-target="workout">
+        <svg viewBox="0 0 16 16" fill="currentColor">
+          <path d="M10.803 2.197a.75.75 0 0 1 1.06 0l1.94 1.94a.75.75 0 0 1 0 1.06l-1.94 1.94a.75.75 0 0 1-1.06 0l-.47-.47-4.47 4.47.47.47a.75.75 0 0 1 0 1.06l-1.94 1.94a.75.75 0 0 1-1.06 0l-1.94-1.94a.75.75 0 0 1 0-1.06l1.94-1.94a.75.75 0 0 1 1.06 0l.47.47 4.47-4.47-.47-.47a.75.75 0 0 1 0-1.06l1.94-1.94ZM3.5 13.5l1.41-1.41-.88-.88-1.41 1.41.88.88Zm9-9l1.41-1.41-.88-.88-1.41 1.41.88.88Z"></path>
+        </svg>
+        <span>Gym</span>
+      </button>
+
+      <button type="button" class="mobile-nav-btn" data-nav-target="notewall">
+        <svg viewBox="0 0 16 16" fill="currentColor">
+          <path d="M0 3.75C0 2.784.784 2 1.75 2h12.5c.966 0 1.75.784 1.75 1.75v8.5A1.75 1.75 0 0 1 14.25 14H1.75A1.75 1.75 0 0 1 0 12.25Zm1.75-.25a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h12.5a.25.25 0 0 0 .25-.25v-8.5a.25.25 0 0 0-.25-.25ZM3.5 6a.75.75 0 0 1 .75-.75h7.5a.75.75 0 0 1 0 1.5h-7.5A.75.75 0 0 1 3.5 6Zm0 3a.75.75 0 0 1 .75-.75h4.5a.75.75 0 0 1 0 1.5h-4.5A.75.75 0 0 1 3.5 9Z"></path>
+        </svg>
+        <span>Notes</span>
+      </button>
+
+      <button type="button" class="mobile-nav-btn" data-nav-target="analytics">
+      <button type="button" class="mobile-nav-btn" data-nav-target="nutrition">
+        <svg viewBox="0 0 16 16" fill="currentColor">
+          <path d="M11.5 0a.75.75 0 0 1 .75.75v3.69l1.72 1.72a.75.75 0 0 1-.53 1.28H12v6.81a1.75 1.75 0 0 1-1.75 1.75h-.5A1.75 1.75 0 0 1 8 14.25V7.44h-.44a.75.75 0 0 1-.53-1.28L8.75 4.44V.75A.75.75 0 0 1 9.5 0h2ZM3.75 0a.75.75 0 0 1 .75.75v4.5h1.25a.75.75 0 0 1 .75.75v1.44a.75.75 0 0 1-.22.53L4.75 9.5v4.75a1.75 1.75 0 0 1-1.75 1.75h-.5A1.75 1.75 0 0 1 .75 14.25V9.5L.22 8.97A.75.75 0 0 1 0 8.44V6a.75.75 0 0 1 .75-.75H2v-4.5A.75.75 0 0 1 2.75 0h1Z"></path>
+        </svg>
+        <span>Food Log</span>
+      </button>
+
+      <button type="button" class="mobile-nav-btn" data-nav-target="physique">
+        <svg viewBox="0 0 16 16" fill="currentColor">
+          <path d="M3.75 2h8.5c.966 0 1.75.784 1.75 1.75v8.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2Zm0 1.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-8.5a.25.25 0 0 0-.25-.25h-8.5Zm4.25 2a2.75 2.75 0 1 1 0 5.5 2.75 2.75 0 0 1 0-5.5Zm0 1.5a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5Z"></path>
+        </svg>
+        <span>Vault</span>
+      </button>
+        <svg viewBox="0 0 16 16" fill="currentColor">
+          <path d="M1.5 1.75V13.5h13a.75.75 0 0 1 0 1.5H.75a.75.75 0 0 1-.75-.75V1.75a.75.75 0 0 1 1.5 0Zm14.28 2.53-5.25 5.25a.75.75 0 0 1-1.06 0L7 7.06 2.78 11.28a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042l4.75-4.75a.75.75 0 0 1 1.06 0L10 7.94l4.72-4.72a.749.749 0 0 1 1.275.326.749.749 0 0 1-.215.734Z"></path>
+        </svg>
+        <span>Analytics</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ============================================================== -->
+  <!-- MODAL: RESET STREAK CONFIRMATION                               -->
+  <!-- ============================================================== -->
+  <dialog id="modal-reset-streak">
+    <div class="gh-modal-box">
+      <div class="gh-modal-header">
+        <span class="gh-modal-title" style="color: var(--color-danger-fg);">⚠️ Reset Gooning Streak Counter?</span>
+      </div>
+      <div class="gh-modal-body">
+        <p>You are about to reset your <strong>Days Without Gooning</strong> counter back to zero.</p>
+        <div style="background: rgba(248, 81, 73, 0.1); border: 1px solid rgba(248, 81, 73, 0.4); border-radius: var(--radius-sm); padding: 10px; margin: 12px 0; font-family: var(--font-mono); font-size: 12px; color: var(--color-danger-fg);">
+          Current streak of <strong id="reset-streak-warning-num">0 DAYS</strong> will be recorded to history as a reset.
+        </div>
+        <p style="font-size: 12px; color: var(--color-fg-muted);">
+          A slip is only a setback if you surrender. Re-engage discipline, reset your baseline, and climb back stronger.
+        </p>
+      </div>
+      <div class="gh-modal-footer">
+        <button type="button" id="btn-cancel-streak-reset" class="btn btn-sm">Cancel</button>
+        <button type="button" id="btn-confirm-streak-reset" class="btn btn-danger btn-sm">Confirm Reset to 0</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ============================================================== -->
+  <!-- MODAL: SETTINGS & BACKUP / RESTORE / SEED DATA                 -->
+  <!-- ============================================================== -->
+  <dialog id="modal-settings">
+    <div class="gh-modal-box">
+      <div class="gh-modal-header">
+        <span class="gh-modal-title">Settings & Data Management</span>
+        <button type="button" id="btn-close-settings" class="btn-remove-set">&times;</button>
+      </div>
+
+      <div style="padding: 16px; display: flex; flex-direction: column; gap: 12px;">
+        <!-- Export JSON -->
+        <div style="display: flex; align-items: center; justify-content: space-between; padding-bottom: 10px; border-bottom: 1px solid var(--color-border-muted);">
+          <div>
+            <div style="font-weight: 600; font-size: 13px;">Export JSON Backup</div>
+            <div style="font-size: 12px; color: var(--color-fg-muted);">Download your complete tracking ledger</div>
+          </div>
+          <button type="button" id="btn-export-backup" class="btn btn-sm">Export JSON</button>
+        </div>
+
+        <!-- Import JSON -->
+        <div style="display: flex; align-items: center; justify-content: space-between; padding-bottom: 10px; border-bottom: 1px solid var(--color-border-muted);">
+          <div>
+            <div style="font-weight: 600; font-size: 13px;">Restore JSON Backup</div>
+            <div style="font-size: 12px; color: var(--color-fg-muted);">Restore backup file from disk</div>
+          </div>
+          <input type="file" id="file-import-input" accept=".json" style="display: none;" />
+          <button type="button" id="btn-import-backup-trigger" class="btn btn-sm">Import JSON</button>
+        </div>
+
+        <!-- Load 60-Day Sample Data -->
+        <div style="display: flex; align-items: center; justify-content: space-between; padding-bottom: 10px; border-bottom: 1px solid var(--color-border-muted);">
+          <div>
+            <div style="font-weight: 600; font-size: 13px; color: var(--color-success-fg);">Seed 60-Day Sample History</div>
+            <div style="font-size: 12px; color: var(--color-fg-muted);">Populate realistic heatmap & workout progression</div>
+          </div>
+          <button type="button" id="btn-seed-sample-data" class="btn btn-sm btn-primary">Seed History</button>
+        </div>
+
+        <!-- Clear All Data -->
+        <div style="display: flex; align-items: center; justify-content: space-between;">
+          <div>
+            <div style="font-weight: 600; font-size: 13px; color: var(--color-danger-fg);">Wipe All Ledger Records</div>
+            <div style="font-size: 12px; color: var(--color-fg-muted);">Clear all local habits, workouts, notes</div>
+          </div>
+          <button type="button" id="btn-clear-all-data" class="btn btn-sm btn-danger">Reset All</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ============================================================== -->
+  <!-- MODAL: WORKOUT SESSION HISTORY                                 -->
+  <!-- ============================================================== -->
+  <dialog id="workout-history-modal">
+    <div class="gh-modal-box" style="max-width: 600px;">
+      <div class="gh-modal-header">
+        <span class="gh-modal-title">Past Workout Sessions</span>
+        <button type="button" id="btn-close-workout-history" class="btn-remove-set">&times;</button>
+      </div>
+      <div id="workout-history-list" class="workout-history-scroll">
+        <!-- Injected by workout.js -->
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ============================================================== -->
+  <!-- MODAL: ADD CUSTOM DISCIPLINE                                   -->
+  <!-- ============================================================== -->
+  <dialog id="modal-add-habit">
+    <div class="gh-modal-box" style="max-width: 480px;">
+      <div class="gh-modal-header">
+        <span class="gh-modal-title">Add Daily Discipline</span>
+        <button type="button" id="btn-close-add-habit" class="btn-remove-set">&times;</button>
+      </div>
+      <form id="form-add-habit">
+        <div class="gh-modal-body" style="display: flex; flex-direction: column; gap: 14px;">
+          <div>
+            <label for="input-habit-label" style="display: block; font-weight: 600; margin-bottom: 6px; font-size: 13px;">
+              Discipline Name or Target
+            </label>
+            <input
+              type="text"
+              id="input-habit-label"
+              class="btn"
+              style="width: 100%; text-align: left; font-family: var(--font-sans); cursor: text;"
+              placeholder="e.g. Read 10+ pages, 15 min Meditation, No sugar..."
+              maxlength="60"
+              required
+              autofocus
+            />
+          </div>
+          <div style="font-size: 12px; color: var(--color-fg-muted);">
+            This custom discipline will be added to your daily protocol checklist, contribution heatmap, and consistency charts.
+          </div>
+        </div>
+        <div class="gh-modal-footer">
+          <button type="button" id="btn-cancel-add-habit" class="btn btn-sm">Cancel</button>
+          <button type="submit" class="btn btn-sm btn-primary">Create Discipline</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Toast Notification Center -->
+  <div id="toast-container" aria-live="polite"></div>
+
+  <!-- Universal Bundle Script -->
+  
+  <!-- ============================================================== -->
+  <!-- MODAL: EMERGENCY URGE INTERCEPTION (HOTKEY: E)                 -->
+  <!-- ============================================================== -->
+  <dialog id="modal-emergency-urge">
+    <div class="gh-modal-box emergency-modal-box">
+      <div class="gh-modal-header emergency-modal-header">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span class="emergency-icon-flash">🚨</span>
+          <span class="gh-modal-title" style="color: #f85149; font-weight: 700;">EMERGENCY URGE INTERCEPTION PROTOCOL</span>
+        </div>
+        <button type="button" id="btn-close-urge" class="btn-remove-set" title="Close Protocol">&times;</button>
+      </div>
+
+      <div class="gh-modal-body" style="padding: 24px; text-align: center;">
+        <!-- Countdown & Status -->
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+          <span class="emergency-mode-pill">BOX BREATHING (4-4-4-4)</span>
+          <span id="urge-countdown" class="emergency-countdown-text">1:00 remaining</span>
+        </div>
+
+        <!-- Animated Box Breathing Circle -->
+        <div class="breath-container">
+          <div id="breath-circle" class="breath-circle breath-idle">
+            <div id="breath-phase-label" class="breath-phase-text">READY</div>
+            <div id="breath-phase-timer" class="breath-sub-timer">4s</div>
+          </div>
+        </div>
+
+        <!-- Reality Check Hard-hitting Quote -->
+        <div class="emergency-quote-card">
+          <div id="urge-quote-text" class="emergency-quote-text">
+            "That 5-second dopamine rush will cost you 30 days of self-respect. Walk away."
+          </div>
+          <button type="button" id="btn-next-quote" class="btn btn-sm emergency-quote-next">Next Reality Check ↻</button>
+        </div>
+
+        <!-- Physical Shock Action Alternatives -->
+        <div id="urge-physical-challenge" class="emergency-challenge-box">
+          <div style="font-size: 11px; text-transform: uppercase; color: var(--color-fg-muted); letter-spacing: 0.05em; margin-bottom: 8px;">
+            ⚡ Immediate Physiological Interrupt:
+          </div>
+          <div style="display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;">
+            <button type="button" class="btn btn-sm emergency-challenge-btn" data-challenge="20 Drop Pushups">20 Pushups</button>
+            <button type="button" class="btn btn-sm emergency-challenge-btn" data-challenge="Ice Cold Face Splash">Cold Face Splash</button>
+            <button type="button" class="btn btn-sm emergency-challenge-btn" data-challenge="60s Plank Hold">60s Plank</button>
+            <button type="button" class="btn btn-sm emergency-challenge-btn" data-challenge="Leave Room for 5 Mins">Leave The Room</button>
+          </div>
+        </div>
+
+        <!-- VICTORY BUTTON (+50 XP) -->
+        <div style="margin-top: 24px;">
+          <button type="button" id="btn-beat-urge" class="btn btn-success emergency-victory-btn">
+            <span>🛡️</span>
+            <span>I BEAT THE URGE (+50 XP)</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+<dialog id="modal-add-food">
+    <div class="gh-modal-box" style="max-width: 480px;">
+      <div class="gh-modal-header">
+        <span class="gh-modal-title">🥗 Log Food Item</span>
+        <button type="button" id="btn-close-add-food" class="btn-icon-only" aria-label="Close modal">&times;</button>
+      </div>
+      <form id="form-add-food">
+        <div class="gh-modal-body" style="display: flex; flex-direction: column; gap: 14px;">
+          <div>
+            <label for="input-food-meal" class="form-label">Meal Category</label>
+            <select id="input-food-meal" class="form-control">
+              <option value="meal1">Meal 1 (Breakfast / Fast-Break)</option>
+              <option value="meal2">Meal 2 (Lunch / Midday)</option>
+              <option value="meal3">Meal 3 (Dinner / Night Recovery)</option>
+              <option value="snacks">Snacks & Extras</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="input-food-name" class="form-label">Food Item Name *</label>
+            <input type="text" id="input-food-name" class="form-control" placeholder="e.g. 4 Boiled Eggs, Chicken & Rice, Whey scoop" required />
+          </div>
+
+          <!-- Police Classification: Clean vs Contraband -->
+          <div>
+            <label class="form-label">Police Classification</label>
+            <div class="food-class-toggle-group">
+              <label class="class-radio-btn clean">
+                <input type="radio" name="food-classification" value="clean" checked />
+                <span>✅ Clean / Approved</span>
+              </label>
+              <label class="class-radio-btn junk">
+                <input type="radio" name="food-classification" value="junk" />
+                <span>🚨 Junk / Contraband</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Macros Row: Calories, Protein, Carbs, Fiber -->
+          <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;">
+            <div>
+              <label for="input-food-calories" class="form-label">Calories (kcal) *</label>
+              <input type="number" id="input-food-calories" class="form-control" min="0" placeholder="e.g. 280" required />
+            </div>
+            <div>
+              <label for="input-food-protein" class="form-label">Protein (g)</label>
+              <input type="number" id="input-food-protein" class="form-control" step="0.1" min="0" placeholder="e.g. 24" />
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;">
+            <div>
+              <label for="input-food-carbs" class="form-label">Carbs (g)</label>
+              <input type="number" id="input-food-carbs" class="form-control" step="0.1" min="0" placeholder="e.g. 15" />
+            </div>
+            <div>
+              <label for="input-food-fiber" class="form-label">Fiber (g)</label>
+              <input type="number" id="input-food-fiber" class="form-control" step="0.1" min="0" placeholder="e.g. 4" />
+            </div>
+          </div>
+
+          <div>
+            <label for="input-food-note" class="form-label">Notes (Optional)</label>
+            <input type="text" id="input-food-note" class="form-control" placeholder="e.g. Cooked in 1 tsp olive oil, post-workout" />
+          </div>
+        </div>
+
+        <div class="gh-modal-footer">
+          <button type="button" id="btn-cancel-add-food" class="btn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Log Food Item</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- ============================================================== -->
+  <!-- MODAL: ADD FOOD ITEM                                           -->
+  <!-- ============================================================== -->
+  
+  <script src="bundle.js"></script>
+</body>
+</html>

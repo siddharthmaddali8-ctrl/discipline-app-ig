@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+star-wars-almanac/
+.system_generated/

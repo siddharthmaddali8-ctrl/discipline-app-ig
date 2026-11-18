@@ -1,0 +1,29 @@
+{
+  "name": "मुट्ठी POLICE — Discipline & Progression Engine",
+  "short_name": "Mutthi Police",
+  "description": "Mutthi Police — Minimalist daily habit tracker, 3-day workout split logger with week-over-week progression, and daily performance notewall.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0d1117",
+  "theme_color": "#010409",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "favicon.png",
+      "sizes": "64x64",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
