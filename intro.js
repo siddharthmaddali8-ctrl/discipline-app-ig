@@ -747,7 +747,7 @@ export class IntroController {
     const targetY = this.pointer ? this.pointer.y : (cy / mh * H + Math.sin(t * 0.0024) * 140);
 
     // Render 3D Samurai Kabuto Oni Mask with mouse dynamic light to offscreen buffer
-    const eyes = this.renderSamuraiKabutoOniMask(this.yaw, this.pitch + breath, cx, cy, scaleVal, targetX, targetY);
+    this.renderSamuraiKabutoOniMask(this.yaw, this.pitch + breath, cx, cy, scaleVal, targetX, targetY);
 
     const fd = this.offCtx.getImageData(0, 0, mw, mh).data;
     const rd = this.redCtx.getImageData(0, 0, mw, mh).data;
@@ -756,13 +756,7 @@ export class IntroController {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
-    // Laser beam coordinates from Samurai's right eye to the mouse
-    const beamStart = (eyes && eyes[1]) || [W * 0.68, H * 0.48];
-    const beamDx = targetX - beamStart[0];
-    const beamDy = targetY - beamStart[1];
-    const beamLen = Math.hypot(beamDx, beamDy);
-
-    // Render Matrix Glyphs with 3D Depth, Laser Beam & Dynamic Mouse Lighting
+    // Render Matrix Glyphs with 3D Depth & Dynamic Mouse Lighting
     for (let r = 0; r < rows; r++) {
       const py = Math.min(mh - 1, Math.floor((r * ch / H) * mh));
       for (let c = 0; c < cols; c++) {
@@ -781,52 +775,19 @@ export class IntroController {
         const x = c * cw + cw / 2;
         const y = r * ch + ch / 2;
 
-        // Distance to red laser line
-        let lineDist = 999;
-        if (beamLen > 1) {
-          const tProj = clamp(((x - beamStart[0]) * beamDx + (y - beamStart[1]) * beamDy) / (beamLen * beamLen), 0, 1);
-          const projX = beamStart[0] + tProj * beamDx;
-          const projY = beamStart[1] + tProj * beamDy;
-          lineDist = Math.hypot(x - projX, y - projY);
-        }
-
         // Distance to mouse pointer target
         const mDist = Math.hypot(x - targetX, y - targetY);
 
         const i = r * cols + c;
         let glyph = GLYPHS[this.chars[i]];
 
-        // 1. RED LASER BEAM FOLLOWING MOUSE
-        if (lineDist < 16 && faceE > 0.15) {
-          const intensity = 1 - lineDist / 16;
-          const rC = 255;
-          const gC = Math.round(40 + 160 * intensity);
-          const bC = Math.round(20 + 80 * intensity);
-          ctx.fillStyle = `rgba(${rC},${gC},${bC},${(0.65 + 0.35 * intensity).toFixed(3)})`;
-          if (Math.random() < 0.25) {
-            this.chars[i] = randGlyph();
-            glyph = GLYPHS[this.chars[i]];
-          }
-          ctx.fillText(glyph, x, y);
-        } else if (mDist < 80 && faceE > 0.15) {
-          // 2. Cursor spotlight target
-          const spot = 1 - mDist / 80;
-          const rC = 255;
-          const gC = Math.round(60 + 180 * spot);
-          const bC = Math.round(30 + 100 * spot);
-          ctx.fillStyle = `rgba(${rC},${gC},${bC},${(0.55 + 0.45 * spot).toFixed(3)})`;
-          if (Math.random() < spot * 0.3) {
-            this.chars[i] = randGlyph();
-            glyph = GLYPHS[this.chars[i]];
-          }
-          ctx.fillText(glyph, x, y);
-        } else if (redB > 0.22 && faceE > 0.1) {
-          // 3. Piercing red demonic eyes & snarl
+        if (redB > 0.22 && faceE > 0.1) {
+          // Demonic eyes & snarl: glowing crimson
           const redVal = level(redB * faceE * (0.82 + 0.18 * Math.sin(t * 0.005)));
           ctx.fillStyle = this.redPalette[redVal];
           ctx.fillText(glyph, x, y);
         } else {
-          // 4. Phosphor green ASCII matrix with specular light from mouse
+          // Phosphor green ASCII matrix with specular light & glyph disturbance from mouse
           let b = 0.42 * this.jitter[i];
           if (faceE > 0) {
             const maskContrast = maskB < 0.18 ? maskB * 0.22 : (maskB > 0.65 ? Math.min(1, maskB * 1.18) : maskB);
@@ -834,9 +795,9 @@ export class IntroController {
           }
           // Dynamic mouse point light reflection
           if (mDist < 260 && faceE > 0.15) {
-            const lightGleam = (1 - mDist / 260) * 0.45;
+            const lightGleam = (1 - mDist / 260) * 0.50;
             b = Math.min(1, b + lightGleam);
-            if (Math.random() < lightGleam * 0.18) {
+            if (Math.random() < lightGleam * 0.22) {
               this.chars[i] = randGlyph();
               glyph = GLYPHS[this.chars[i]];
             }
@@ -869,51 +830,6 @@ export class IntroController {
       ctx.globalCompositeOperation = 'source-over';
     }
 
-    // Crisp laser beam line + glow filament & targeting reticle
-    if (faceE > 0.25) {
-      // Outer laser beam glow
-      ctx.strokeStyle = 'rgba(255, 45, 20, 0.40)';
-      ctx.lineWidth = 5;
-      ctx.beginPath();
-      ctx.moveTo(beamStart[0], beamStart[1]);
-      ctx.lineTo(targetX, targetY);
-      ctx.stroke();
-
-      // Sharp laser filament
-      ctx.strokeStyle = 'rgba(255, 80, 40, 0.9)';
-      ctx.lineWidth = 2.2;
-      ctx.beginPath();
-      ctx.moveTo(beamStart[0], beamStart[1]);
-      ctx.lineTo(targetX, targetY);
-      ctx.stroke();
-
-      // Laser core hot white-pink
-      ctx.strokeStyle = 'rgba(255, 235, 220, 0.95)';
-      ctx.lineWidth = 1.0;
-      ctx.beginPath();
-      ctx.moveTo(beamStart[0], beamStart[1]);
-      ctx.lineTo(targetX, targetY);
-      ctx.stroke();
-
-      // Target reticle at mouse cursor
-      ctx.strokeStyle = 'rgba(255, 52, 36, 0.9)';
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.arc(targetX, targetY, 8, 0, Math.PI * 2);
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.moveTo(targetX - 12, targetY); ctx.lineTo(targetX - 5, targetY);
-      ctx.moveTo(targetX + 5, targetY); ctx.lineTo(targetX + 12, targetY);
-      ctx.moveTo(targetX, targetY - 12); ctx.lineTo(targetX, targetY - 5);
-      ctx.moveTo(targetX, targetY + 5); ctx.lineTo(targetX, targetY + 12);
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.arc(targetX, targetY, 2.5, 0, Math.PI * 2);
-      ctx.fillStyle = '#ff6a4a';
-      ctx.fill();
-    }
 
     // Reactive Cyber-Worms (tracking mouse cursor & crawling mask)
     if (faceE > 0.5 && !this.reduced) {
