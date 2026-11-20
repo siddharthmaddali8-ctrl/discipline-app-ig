@@ -30,6 +30,9 @@ with open("physique.js", "r", encoding="utf-8") as f:
 with open("ranks.js", "r", encoding="utf-8") as f:
     ranks_code = f.read()
 
+with open("intro.js", "r", encoding="utf-8") as f:
+    intro_code = f.read()
+
 with open("app.js", "r", encoding="utf-8") as f:
     app_code = f.read()
 
@@ -61,6 +64,7 @@ clean_nutrition = clean_code(nutrition_code)
 clean_emergency = clean_code(emergency_code)
 clean_physique = clean_code(physique_code)
 clean_ranks = clean_code(ranks_code)
+clean_intro = clean_code(intro_code)
 clean_app = clean_code(app_code)
 
 bundle_content = f"""/**
@@ -105,6 +109,9 @@ bundle_content = f"""/**
 
   // --- RANKS & BADGES CONTROLLER ---
   {clean_ranks}
+
+  // --- GLYPH DEMON INTRO CONTROLLER ---
+  {clean_intro}
 
   // --- MAIN APP CONTROLLER ---
   {clean_app}

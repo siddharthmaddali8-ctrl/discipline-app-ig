@@ -1,15 +1,14 @@
 /**
  * मुट्ठी POLICE — Service Worker (Offline Cache Engine)
- * v11.0.0 — Restored Clean GitHub Dark Primer Aesthetic
+ * v12.0.0 — Glyph Demon intro (shvgvn-inspired, Mutthi green)
  */
 
-const CACHE_NAME = 'mutthi-police-v11.0.0';
+const CACHE_NAME = 'mutthi-police-v12.0.0';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
   './styles.css',
   './bundle.js',
-  './intro.png',
   './manifest.json',
   './favicon.png',
   './favicon.ico',

@@ -168,85 +168,81 @@
       <!-- PAGE 0: INTRODUCTION & WELCOME SCREEN                         -->
       <!-- ============================================================== -->
       <section id="view-intro" class="app-view active" aria-labelledby="intro-title">
-        <div class="intro-container">
-          <!-- Top Tag & Welcome Title -->
-          <div class="intro-header-banner">
-            <div class="intro-tagline-badge">
-              <span class="intro-badge-pulse"></span>
-              <span>PROTOCOL 001 // OFFICIAL ONBOARDING</span>
-            </div>
-            <h1 id="intro-title" class="intro-main-heading">
-              SID'S PERSONAL DEVELOPMENT SERVICES
-            </h1>
-            <p class="intro-sub-heading">
-              Home of <span class="brand-hindi">मुट्ठी</span> POLICE &mdash; The No-BS Self-Discipline, Daily Consistency & Workout Engine.
-            </p>
+        <div class="intro-hero">
+          <!-- Glyph Demon CRT stage (rendered by intro.js) -->
+          <div id="intro-stage" class="intro-stage">
+            <canvas id="intro-glyph-canvas" class="intro-canvas" aria-hidden="true"></canvas>
+            <div class="intro-crt-scanlines" aria-hidden="true"></div>
+            <div class="intro-crt-vignette" aria-hidden="true"></div>
+            <pre id="intro-terminal" class="intro-terminal" aria-hidden="true"></pre>
           </div>
 
-          <!-- Main Interactive Image Button Frame -->
-          <div class="intro-card-wrap">
-            <button type="button" id="btn-intro-image" class="intro-image-button" aria-label="Click to Enter Mutthi Police App">
-              <div class="intro-img-frame">
-                <img src="intro.png" alt="Welcome to Sid's Personal Development Services" class="intro-portrait-img" />
-                <!-- Glowing Overlay Badge -->
-                <div class="intro-image-play-badge">
-                  <div class="intro-play-icon-circle">
-                    <svg viewBox="0 0 24 24" fill="currentColor" width="22" height="22">
-                      <polygon points="7 4 20 12 7 20 7 4"></polygon>
-                    </svg>
-                  </div>
-                  <div class="intro-play-text-group">
-                    <span class="intro-play-primary">CLICK IMAGE TO ENTER APP</span>
-                    <span class="intro-play-secondary">Initialize Mutthi Police HQ &rarr;</span>
-                  </div>
-                </div>
-              </div>
+          <div class="intro-hero-copy">
+            <p class="intro-kicker">Protocol 001 // Official onboarding</p>
+            <h1 id="intro-title" class="intro-title">
+              <span class="intro-sr">Sid's Personal Development HQ</span>
+              <span class="intro-title-scramble" aria-hidden="true" data-text="SID'S PERSONAL DEVELOPMENT HQ">SID'S PERSONAL DEVELOPMENT HQ</span>
+            </h1>
+            <p class="intro-text">
+              Home of <span class="brand-hindi">मुट्ठी</span> POLICE &mdash; the no-BS discipline, consistency &amp; workout engine.
+              The demon is the urge. You are the police.
+            </p>
+
+            <button type="button" id="btn-intro-enter" class="intro-enter" aria-label="Enter Mutthi Police HQ">
+              <span class="intro-enter-glyphs" aria-hidden="true"></span>
+              <span class="intro-enter-core">
+                <span class="intro-enter-label">ENTER</span>
+                <kbd aria-hidden="true">&crarr;</kbd>
+              </span>
+              <span class="intro-enter-glyphs" aria-hidden="true"></span>
             </button>
 
-            <!-- Direct CTA Action Row -->
-            <div class="intro-actions-row">
-              <button type="button" id="btn-intro-enter" class="btn btn-primary intro-cta-btn">
-                <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor">
-                  <path d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0ZM1.5 8a6.5 6.5 0 1 0 13 0 6.5 6.5 0 0 0-13 0Zm5-3.5 4.5 3.5-4.5 3.5v-7Z"></path>
-                </svg>
-                <span>Enter Mutthi Police HQ</span>
-                <span class="intro-key-hint">↵ Enter</span>
-              </button>
-            </div>
+            <ul class="intro-facts" aria-label="Current status">
+              <li class="intro-fact">
+                <span class="intro-fact-value" id="intro-fact-streak">00</span>
+                <span class="intro-fact-label">Days clean</span>
+              </li>
+              <li class="intro-fact">
+                <span class="intro-fact-value" id="intro-fact-best">00</span>
+                <span class="intro-fact-label">Best streak</span>
+              </li>
+              <li class="intro-fact">
+                <span class="intro-fact-value intro-fact-value--text" id="intro-fact-rank">Cadet</span>
+                <span class="intro-fact-label">Current rank</span>
+              </li>
+              <li class="intro-fact">
+                <span class="intro-fact-value intro-fact-value--text">1250&ndash;1400</span>
+                <span class="intro-fact-label">Kcal window</span>
+              </li>
+            </ul>
           </div>
 
-          <!-- Core System Pillars Overview -->
+          <div class="intro-scroll-hint" aria-hidden="true">Scroll // Core systems</div>
+        </div>
+
+        <!-- Core System Pillars -->
+        <div class="intro-systems">
+          <p class="intro-kicker">Core systems</p>
           <div class="intro-pillars-grid">
             <div class="intro-pillar-card">
-              <div class="intro-pillar-icon">🛡️</div>
-              <div class="intro-pillar-content">
-                <h4>Days Without Gooning</h4>
-                <p>Track your unbroken streak from Cadet to Titan. No relapses, zero excuses.</p>
-              </div>
+              <span class="intro-pillar-index">01 // Shield</span>
+              <h4>Days Without Gooning</h4>
+              <p>Track your unbroken streak from Cadet to Titan. No relapses, zero excuses.</p>
             </div>
-
             <div class="intro-pillar-card">
-              <div class="intro-pillar-icon">⚡</div>
-              <div class="intro-pillar-content">
-                <h4>6 Disciplines + Custom</h4>
-                <p>Execute cold showers, reading, clean diet, and add your own custom habits.</p>
-              </div>
+              <span class="intro-pillar-index">02 // Habits</span>
+              <h4>6 Disciplines + Custom</h4>
+              <p>Execute cold showers, reading, clean diet, and add your own custom habits.</p>
             </div>
-
             <div class="intro-pillar-card">
-              <div class="intro-pillar-icon">🏋️‍♂️</div>
-              <div class="intro-pillar-content">
-                <h4>3-Day Gym Splits</h4>
-                <p>Push, Pull, and Legs workout tracking with week-over-week progressive overload.</p>
-              </div>
+              <span class="intro-pillar-index">03 // Iron</span>
+              <h4>3-Day Gym Splits</h4>
+              <p>Push, Pull, and Legs workout tracking with week-over-week progressive overload.</p>
             </div>
-
             <div class="intro-pillar-card">
-              <div class="intro-pillar-icon">📊</div>
-              <div class="intro-pillar-content">
-                <h4>Discipline Analytics</h4>
-                <p>8-week and 6-month completion charts, 365-day heatmap and daily scoring.</p>
-              </div>
+              <span class="intro-pillar-index">04 // Intel</span>
+              <h4>Discipline Analytics</h4>
+              <p>8-week and 6-month completion charts, 365-day heatmap and daily scoring.</p>
             </div>
           </div>
         </div>

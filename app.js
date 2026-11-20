@@ -12,6 +12,7 @@ import { NutritionController } from './nutrition.js';
 import { EmergencyController } from './emergency.js';
 import { PhysiqueController } from './physique.js';
 import { RanksController } from './ranks.js';
+import { IntroController } from './intro.js';
 
 class ApexTrackerApp {
   constructor() {
@@ -153,6 +154,7 @@ class ApexTrackerApp {
     this.controllers.emergency = new EmergencyController(this);
     this.controllers.physique = new PhysiqueController(this);
     this.controllers.ranks = new RanksController(this);
+    this.controllers.intro = new IntroController(this);
 
     // Nav buttons
     const navButtons = document.querySelectorAll('[data-nav-target]');
@@ -163,26 +165,7 @@ class ApexTrackerApp {
       });
     });
 
-    // Wire intro page enter triggers
-    const introImageBtn = document.getElementById('btn-intro-image');
-    if (introImageBtn) {
-      introImageBtn.addEventListener('click', () => {
-        this.playAudio('check');
-        this.vibrate(40);
-        this.navigateTo('dashboard');
-        this.showToast('Welcome to Mutthi Police HQ. Protocol active.', 'success');
-      });
-    }
-
-    const introEnterBtn = document.getElementById('btn-intro-enter');
-    if (introEnterBtn) {
-      introEnterBtn.addEventListener('click', () => {
-        this.playAudio('check');
-        this.vibrate(40);
-        this.navigateTo('dashboard');
-        this.showToast('Welcome to Mutthi Police HQ. Protocol active.', 'success');
-      });
-    }
+    // Intro ENTER button is wired inside IntroController (glyph demon + CRT exit).
 
     // Check URL hash if present
     const hash = window.location.hash.replace('#', '');
@@ -202,6 +185,9 @@ class ApexTrackerApp {
 
   navigateTo(viewName, pushState = true) {
     if (!['intro', 'dashboard', 'workout', 'notewall', 'analytics', 'nutrition', 'physique', 'ranks'].includes(viewName)) return;
+
+    // Leaving the intro: halt the glyph-demon render loop.
+    if (viewName !== 'intro') this.controllers.intro?.stop();
 
     this.currentView = viewName;
     this.playAudio('nav');
@@ -457,9 +443,7 @@ class ApexTrackerApp {
 
       if (this.currentView === 'intro' && (e.key === 'Enter' || e.key === ' ')) {
         e.preventDefault();
-        this.playAudio('check');
-        this.navigateTo('dashboard');
-        this.showToast('Welcome to Mutthi Police HQ. Protocol active.', 'success');
+        this.controllers.intro.enter();
       }
     });
   }
