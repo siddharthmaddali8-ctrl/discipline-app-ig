@@ -2146,15 +2146,16 @@ body.intro-mode {
   text-shadow: 0 0 2px #000, 0 0 0.5rem #000, 0 0 1.25rem #000;
 }
 
-/* Dark pool behind the copy so it reads over the glyph wall. */
+/* Dark pool behind the copy so it reads over the glyph wall without spilling onto the mask. */
 .intro-hero-copy::before {
   content: "";
   position: absolute;
   z-index: -1;
-  inset: -45% -40% -45% -60%;
+  inset: -20% 0 -20% -25%;
   pointer-events: none;
-  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.65) 55%, rgba(0, 0, 0, 0));
+  background: radial-gradient(ellipse at 35% 50%, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.5) 65%, transparent 100%);
 }
+
 
 #view-intro.is-ready .intro-hero-copy {
   opacity: 1;
@@ -2894,11 +2895,13 @@ body.intro-mode {
 }
 
 .food-item-row.item-clean {
-  border-left: 3px solid #39d353;
+  border-color: rgba(57, 211, 83, 0.4);
+  background: rgba(57, 211, 83, 0.04);
 }
 
 .food-item-row.item-junk {
-  border-left: 3px solid #f85149;
+  border-color: rgba(248, 81, 73, 0.4);
+  background: rgba(248, 81, 73, 0.04);
 }
 
 .food-item-left {
@@ -4071,8 +4074,8 @@ body.intro-mode {
 }
 
 .habit-item.completed {
-  border-left: 2px solid #39d353;
-  background: rgba(57, 211, 83, 0.04);
+  border-color: rgba(57, 211, 83, 0.45);
+  background: rgba(57, 211, 83, 0.05);
 }
 
 .habit-item.completed .habit-checkbox {
