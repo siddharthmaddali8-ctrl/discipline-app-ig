@@ -33,6 +33,9 @@ with open("ranks.js", "r", encoding="utf-8") as f:
 with open("intro.js", "r", encoding="utf-8") as f:
     intro_code = f.read()
 
+with open("hub.js", "r", encoding="utf-8") as f:
+    hub_code = f.read()
+
 with open("app.js", "r", encoding="utf-8") as f:
     app_code = f.read()
 
@@ -65,6 +68,7 @@ clean_emergency = clean_code(emergency_code)
 clean_physique = clean_code(physique_code)
 clean_ranks = clean_code(ranks_code)
 clean_intro = clean_code(intro_code)
+clean_hub = clean_code(hub_code)
 clean_app = clean_code(app_code)
 
 bundle_content = f"""/**
@@ -112,6 +116,9 @@ bundle_content = f"""/**
 
   // --- GLYPH DEMON INTRO CONTROLLER ---
   {clean_intro}
+
+  // --- THROUGH THE BREACH HUB CONTROLLER ---
+  {clean_hub}
 
   // --- MAIN APP CONTROLLER ---
   {clean_app}
