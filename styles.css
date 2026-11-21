@@ -4124,9 +4124,11 @@ body.hub-mode .gh-main {
 
 body.hub-mode .gh-header,
 body.hub-mode .gh-subnav {
-  background-color: rgba(0, 0, 0, 0.88);
-  backdrop-filter: blur(8px);
-  border-bottom-color: rgba(57, 211, 83, 0.16);
+  position: relative;
+  z-index: 20;
+  background-color: rgba(4, 7, 10, 0.96);
+  backdrop-filter: blur(10px);
+  border-bottom-color: rgba(57, 211, 83, 0.22);
 }
 
 #view-hub {
@@ -4155,8 +4157,13 @@ body.hub-mode .gh-subnav {
 }
 
 .hub-header {
-  margin-bottom: 32px;
+  margin-bottom: 28px;
   max-width: 780px;
+  padding: 18px 24px;
+  background: rgba(0, 0, 0, 0.78);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(57, 211, 83, 0.24);
+  border-radius: 8px;
 }
 
 .hub-title {
@@ -4252,11 +4259,14 @@ body.hub-mode .gh-subnav {
 }
 
 .breach-portal-meta {
-  margin-top: -16px;
-  padding: 10px 14px;
-  max-width: 330px;
+  margin-top: -12px;
+  padding: 14px 18px;
+  max-width: 336px;
   width: 100%;
-  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.82) 0%, rgba(0, 0, 0, 0.55) 65%, rgba(0, 0, 0, 0) 100%);
+  background: rgba(0, 0, 0, 0.82);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(57, 211, 83, 0.22);
+  border-radius: 8px;
 }
 
 .breach-portal-index {
