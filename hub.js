@@ -348,9 +348,9 @@ export class HubController {
     this.voidCanvas.height = Math.round(H * dpr);
     this.voidCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    // Build Matrix-style background number/hex grid filling the dark space
-    this.mColW = 24;
-    this.mRowH = 20;
+    // Build dense full-on bright green Matrix wall filling every gap
+    this.mColW = 15;
+    this.mRowH = 16;
     this.mCols = Math.ceil(W / this.mColW) + 1;
     this.mRows = Math.ceil(H / this.mRowH) + 1;
     const totalCells = this.mCols * this.mRows;
@@ -358,15 +358,15 @@ export class HubController {
     this.mBaseAlpha = new Float32Array(totalCells);
     for (let i = 0; i < totalCells; i++) {
       this.mChars[i] = hubRandMatrix();
-      this.mBaseAlpha[i] = 0.08 + Math.random() * 0.09;
+      this.mBaseAlpha[i] = 0.22 + Math.random() * 0.18;
     }
     this.mStreams = [];
     for (let c = 0; c < this.mCols; c++) {
       this.mStreams.push({
         y: Math.random() * this.mRows,
-        speed: 0.045 + Math.random() * 0.095,
-        tail: 5 + hubRandInt(10),
-        active: Math.random() < 0.72,
+        speed: 0.14 + Math.random() * 0.24,
+        tail: 10 + hubRandInt(14),
+        active: true,
       });
     }
 
@@ -650,25 +650,29 @@ export class HubController {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
-    // 0. Living Matrix-style background number/hex wall filling the black void
+    // 0. Full-on bright green living Matrix wall filling every inch of space
     if (this.mChars && this.mStreams) {
       const { mCols, mRows, mColW, mRowH, mChars, mBaseAlpha, mStreams } = this;
-      ctx.font = '600 12px "JetBrains Mono", monospace';
-      const scrollShift = (scrollY * 0.18) % mRowH;
+      ctx.font = '700 13px "JetBrains Mono", monospace';
+      const scrollShift = (scrollY * 0.22) % mRowH;
 
-      // Advance matrix rain streams
+      // Advance matrix rain streams & rapidly mutate numbers across the entire screen
       if (!this.reduced) {
         for (let c = 0; c < mCols; c++) {
           const st = mStreams[c];
-          if (!st.active) continue;
           st.y += st.speed;
+          const hr = Math.floor(st.y);
+          if (hr >= 0 && hr < mRows) {
+            mChars[hr * mCols + c] = hubRandMatrix();
+          }
           if (st.y - st.tail > mRows) {
-            st.y = -hubRandInt(8);
-            st.speed = 0.045 + Math.random() * 0.095;
+            st.y = -hubRandInt(6);
+            st.speed = 0.14 + Math.random() * 0.24;
+            st.tail = 10 + hubRandInt(14);
           }
         }
-        // Occasional subtle background glyph shimmer
-        const swaps = Math.max(4, Math.floor(mChars.length * 0.004));
+        // Fast continuous number/hex scrambling across the wall (~3.5% of cells every frame)
+        const swaps = Math.max(24, Math.floor(mChars.length * 0.035));
         for (let k = 0; k < swaps; k++) {
           mChars[hubRandInt(mChars.length)] = hubRandMatrix();
         }
@@ -687,31 +691,33 @@ export class HubController {
           let alpha = mBaseAlpha[idx];
           let isHead = false;
 
-          // Matrix rain stream illumination
-          if (st.active) {
-            const distBehindHead = headRow - r;
-            if (distBehindHead === 0) {
-              alpha = 0.32;
-              isHead = true;
-            } else if (distBehindHead > 0 && distBehindHead <= st.tail) {
-              alpha = Math.max(alpha, 0.24 * (1 - distBehindHead / st.tail));
-            }
+          // Bright neon green Matrix rain stream illumination
+          const distBehindHead = headRow - r;
+          if (distBehindHead === 0) {
+            alpha = 0.96;
+            isHead = true;
+          } else if (distBehindHead === 1) {
+            alpha = 0.82;
+          } else if (distBehindHead > 1 && distBehindHead <= st.tail) {
+            const tailRatio = 1 - distBehindHead / st.tail;
+            alpha = Math.max(alpha, 0.28 + tailRatio * 0.54);
           }
 
-          // Mouse-reactive spotlight ripple on the matrix wall
+          // Electric mouse-reactive spotlight & scramble wave
           if (mouse.active) {
             const md = Math.hypot(x - mouse.x, y - mouse.y);
             if (md < 185) {
-              const boost = (1 - md / 185) * 0.26;
-              alpha = Math.min(0.45, alpha + boost);
-              if (!this.reduced && Math.random() < boost * 0.18) {
+              const boost = (1 - md / 185) * 0.55;
+              alpha = Math.min(1, alpha + boost);
+              if (boost > 0.36) isHead = true;
+              if (!this.reduced && Math.random() < boost * 0.45) {
                 mChars[idx] = hubRandMatrix();
               }
             }
           }
 
           ctx.fillStyle = isHead
-            ? `rgba(180, 255, 198, ${alpha.toFixed(3)})`
+            ? `rgba(214, 255, 224, ${alpha.toFixed(3)})`
             : `rgba(57, 211, 83, ${alpha.toFixed(3)})`;
           ctx.fillText(mChars[idx], x, y);
         }
