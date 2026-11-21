@@ -5836,6 +5836,7 @@ class IntroController {
 
 
 const HUB_GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789{}[]()<>/\\|=+-*#$%&@!?;:~^';
+const MATRIX_CHARS = '0123456789010101ABCDEF89427365+-=:;<>';
 const DEBRIS_GLYPHS = ['@', '$', 'D', '3', '[', ']', '~', '^', 'X', '<', '\\', '+', '/', '#', '%', '0', '1', '=', '&', ';'];
 const CRITTER_FRAMES = [
   ['<≡o≡>', '/[x]\\', '<=o=>'],
@@ -5845,6 +5846,7 @@ const CRITTER_FRAMES = [
 const hubClamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const hubRandInt = (n) => Math.floor(Math.random() * n);
 const hubRandGlyph = () => HUB_GLYPHS[hubRandInt(HUB_GLYPHS.length)];
+const hubRandMatrix = () => MATRIX_CHARS[hubRandInt(MATRIX_CHARS.length)];
 
 const PORTAL_DEFS = [
   {
@@ -5855,6 +5857,8 @@ const PORTAL_DEFS = [
     linkLabel: 'OPEN DASHBOARD',
     target: 'dashboard',
     slot: 'slot-1',
+    // Broad commanding shield-like contour
+    shape: { baseSize: 350, ax: 1.08, ay: 0.94, rot: 0.12, lobe1: 4, amp1: 0.13, lobe2: 3, amp2: 0.06 },
   },
   {
     id: 'workout',
@@ -5864,6 +5868,8 @@ const PORTAL_DEFS = [
     linkLabel: 'OPEN GYM SPLITS',
     target: 'workout',
     slot: 'slot-2',
+    // Wider angular anvil contour
+    shape: { baseSize: 326, ax: 1.16, ay: 0.84, rot: -0.22, lobe1: 3, amp1: 0.14, lobe2: 5, amp2: 0.06 },
   },
   {
     id: 'nutrition',
@@ -5873,6 +5879,8 @@ const PORTAL_DEFS = [
     linkLabel: 'OPEN MESS HALL',
     target: 'nutrition',
     slot: 'slot-3',
+    // Taller asymmetric oval contour
+    shape: { baseSize: 316, ax: 0.86, ay: 1.14, rot: 0.38, lobe1: 5, amp1: 0.12, lobe2: 2, amp2: 0.07 },
   },
   {
     id: 'notewall',
@@ -5882,6 +5890,8 @@ const PORTAL_DEFS = [
     linkLabel: 'OPEN NOTEWALL',
     target: 'notewall',
     slot: 'slot-4',
+    // Diagonal tilted organic breach
+    shape: { baseSize: 342, ax: 1.12, ay: 0.88, rot: 0.72, lobe1: 3, amp1: 0.14, lobe2: 4, amp2: 0.06 },
   },
   {
     id: 'analytics',
@@ -5891,6 +5901,8 @@ const PORTAL_DEFS = [
     linkLabel: 'OPEN ANALYTICS',
     target: 'analytics',
     slot: 'slot-5',
+    // Irregular multi-wave telemetry tear
+    shape: { baseSize: 322, ax: 1.06, ay: 0.93, rot: -0.62, lobe1: 5, amp1: 0.14, lobe2: 3, amp2: 0.07 },
   },
   {
     id: 'ranks',
@@ -5900,6 +5912,8 @@ const PORTAL_DEFS = [
     linkLabel: 'OPEN CODEX',
     target: 'ranks',
     slot: 'slot-6',
+    // Rotated diamond-crest breach
+    shape: { baseSize: 344, ax: 0.92, ay: 1.10, rot: 0.785, lobe1: 4, amp1: 0.15, lobe2: 6, amp2: 0.05 },
   },
 ];
 
@@ -5907,6 +5921,14 @@ const PORTAL_DEFS = [
 function blockHash(x, y, seed) {
   let n = Math.sin(x * 12.9898 + y * 78.233 + seed * 37.719) * 43758.5453;
   return n - Math.floor(n);
+}
+
+// Unique organic radial contour multiplier per portal
+function shapeScale(angle, s) {
+  const a = angle - s.rot;
+  const ellip = 1 / Math.hypot(Math.cos(a) / s.ax, Math.sin(a) / s.ay);
+  const harm = 1 + Math.cos(a * s.lobe1 + s.rot) * s.amp1 + Math.sin(a * s.lobe2 - s.rot) * s.amp2;
+  return ellip * harm;
 }
 
 class HubController {
@@ -6148,8 +6170,32 @@ class HubController {
     this.voidCanvas.height = Math.round(H * dpr);
     this.voidCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    const portalSize = W < 540 ? Math.min(W - 40, 310) : 340;
+    // Build Matrix-style background number/hex grid filling the dark space
+    this.mColW = 24;
+    this.mRowH = 20;
+    this.mCols = Math.ceil(W / this.mColW) + 1;
+    this.mRows = Math.ceil(H / this.mRowH) + 1;
+    const totalCells = this.mCols * this.mRows;
+    this.mChars = new Array(totalCells);
+    this.mBaseAlpha = new Float32Array(totalCells);
+    for (let i = 0; i < totalCells; i++) {
+      this.mChars[i] = hubRandMatrix();
+      this.mBaseAlpha[i] = 0.08 + Math.random() * 0.09;
+    }
+    this.mStreams = [];
+    for (let c = 0; c < this.mCols; c++) {
+      this.mStreams.push({
+        y: Math.random() * this.mRows,
+        speed: 0.045 + Math.random() * 0.095,
+        tail: 5 + hubRandInt(10),
+        active: Math.random() < 0.72,
+      });
+    }
+
+    // Give each portal its own unique size around ~318–348px (scaled on narrow screens)
+    const scaleFactor = W < 540 ? Math.min((W - 36) / 348, 0.92) : (W < 1200 ? 0.94 : 1);
     this.portals.forEach((p) => {
+      const portalSize = Math.round(p.def.shape.baseSize * scaleFactor);
       p.size = portalSize;
       p.canvas.width = Math.round(portalSize * dpr);
       p.canvas.height = Math.round(portalSize * dpr);
@@ -6404,7 +6450,7 @@ class HubController {
   loop(now) {
     if (!this.running) return;
     this.frame++;
-    this.drawFrame(now - this.t0);
+    this.drawFrame(Math.max(0, now - this.t0));
     this.raf = requestAnimationFrame(this.loop);
   }
 
@@ -6415,7 +6461,7 @@ class HubController {
     }
   }
 
-  // --------------------------------------------------- 3D PARALLAX VOID --
+  // ----------------------------------------- MATRIX WALL + 3D PARALLAX VOID --
   drawVoid(t) {
     const { voidCtx: ctx, W, H, mouse, scrollY } = this;
     ctx.clearRect(0, 0, W, H);
@@ -6425,6 +6471,74 @@ class HubController {
 
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
+
+    // 0. Living Matrix-style background number/hex wall filling the black void
+    if (this.mChars && this.mStreams) {
+      const { mCols, mRows, mColW, mRowH, mChars, mBaseAlpha, mStreams } = this;
+      ctx.font = '600 12px "JetBrains Mono", monospace';
+      const scrollShift = (scrollY * 0.18) % mRowH;
+
+      // Advance matrix rain streams
+      if (!this.reduced) {
+        for (let c = 0; c < mCols; c++) {
+          const st = mStreams[c];
+          if (!st.active) continue;
+          st.y += st.speed;
+          if (st.y - st.tail > mRows) {
+            st.y = -hubRandInt(8);
+            st.speed = 0.045 + Math.random() * 0.095;
+          }
+        }
+        // Occasional subtle background glyph shimmer
+        const swaps = Math.max(4, Math.floor(mChars.length * 0.004));
+        for (let k = 0; k < swaps; k++) {
+          mChars[hubRandInt(mChars.length)] = hubRandMatrix();
+        }
+      }
+
+      for (let c = 0; c < mCols; c++) {
+        const st = mStreams[c];
+        const x = c * mColW + mColW * 0.5;
+        const headRow = Math.floor(st.y);
+
+        for (let r = 0; r < mRows; r++) {
+          const y = r * mRowH + mRowH * 0.5 - scrollShift;
+          if (y < -mRowH || y > H + mRowH) continue;
+
+          const idx = r * mCols + c;
+          let alpha = mBaseAlpha[idx];
+          let isHead = false;
+
+          // Matrix rain stream illumination
+          if (st.active) {
+            const distBehindHead = headRow - r;
+            if (distBehindHead === 0) {
+              alpha = 0.32;
+              isHead = true;
+            } else if (distBehindHead > 0 && distBehindHead <= st.tail) {
+              alpha = Math.max(alpha, 0.24 * (1 - distBehindHead / st.tail));
+            }
+          }
+
+          // Mouse-reactive spotlight ripple on the matrix wall
+          if (mouse.active) {
+            const md = Math.hypot(x - mouse.x, y - mouse.y);
+            if (md < 185) {
+              const boost = (1 - md / 185) * 0.26;
+              alpha = Math.min(0.45, alpha + boost);
+              if (!this.reduced && Math.random() < boost * 0.18) {
+                mChars[idx] = hubRandMatrix();
+              }
+            }
+          }
+
+          ctx.fillStyle = isHead
+            ? `rgba(180, 255, 198, ${alpha.toFixed(3)})`
+            : `rgba(57, 211, 83, ${alpha.toFixed(3)})`;
+          ctx.fillText(mChars[idx], x, y);
+        }
+      }
+    }
 
     // 1. 3D Parallax Floating Code Debris
     for (let i = 0; i < this.debris.length; i++) {
@@ -6441,8 +6555,8 @@ class HubController {
       const px = p.x * W - mx * p.z * 0.045;
       const py = ((p.y * H - parallaxScroll) % (H + 160) + (H + 160)) % (H + 160) - 80 - my * p.z * 0.035;
 
-      const fontSize = Math.round(11 + p.z * 26);
-      const alpha = (0.07 + p.z * 0.42).toFixed(3);
+      const fontSize = Math.round(11 + p.z * 24);
+      const alpha = (0.08 + p.z * 0.36).toFixed(3);
 
       ctx.save();
       ctx.translate(px, py);
@@ -6454,7 +6568,7 @@ class HubController {
     }
 
     // 2. Autonomous ASCII Critters scuttling across the dark void
-    const legFrame = Math.floor(t / 150) % 2;
+    const legFrame = Math.floor(Math.max(0, t) / 150) % 2;
     ctx.font = '700 11px "JetBrains Mono", monospace';
     for (let i = 0; i < this.critters.length; i++) {
       const c = this.critters[i];
@@ -6483,7 +6597,7 @@ class HubController {
       ctx.save();
       ctx.translate(c.x, c.y);
       ctx.rotate(c.ang);
-      ctx.fillStyle = 'rgba(130, 255, 155, 0.72)';
+      ctx.fillStyle = 'rgba(130, 255, 155, 0.78)';
       ctx.fillText(CRITTER_FRAMES[legFrame][c.kind], 0, 0);
       ctx.restore();
     }
@@ -6492,6 +6606,7 @@ class HubController {
   // ------------------------------------------------ PIXEL-MASKED PORTAL --
   drawPortal(portal, t) {
     const { ctx, size: S, previewCanvas, ringGlyphs, seed } = portal;
+    const shape = portal.def.shape;
     const cx = S / 2;
     const cy = S / 2;
     const half = S / 2;
@@ -6504,19 +6619,19 @@ class HubController {
     }
 
     const h = portal.hover;
-    const openRadius = 0.43 + h * 0.14 + fallBoost * 0.65;
+    const openRadius = 0.42 + h * 0.14 + fallBoost * 0.65;
 
     ctx.clearRect(0, 0, S, S);
 
-    // Subtle ambient phosphor aura behind breach
-    const aura = ctx.createRadialGradient(cx, cy, half * 0.15, cx, cy, half * 0.96);
-    aura.addColorStop(0, `rgba(57, 211, 83, ${(0.18 + h * 0.14).toFixed(3)})`);
-    aura.addColorStop(0.55, `rgba(57, 211, 83, ${(0.07 + h * 0.06).toFixed(3)})`);
+    // Soft dark cutout scrim (no circular ring) so each portal's unique organic tear stands out cleanly
+    const aura = ctx.createRadialGradient(cx, cy, half * 0.12, cx, cy, half * 0.94);
+    aura.addColorStop(0, 'rgba(0, 0, 0, 0.92)');
+    aura.addColorStop(0.58, 'rgba(0, 0, 0, 0.72)');
     aura.addColorStop(1, 'rgba(0, 0, 0, 0)');
     ctx.fillStyle = aura;
     ctx.fillRect(0, 0, S, S);
 
-    // LAYER 1: Quantized 10px Pixel-Block Mask revealing the live module preview
+    // LAYER 1: Quantized 10px Pixel-Block Mask shaped uniquely per portal
     const tile = 10;
     const previewSize = 220;
     const offset = (S - previewSize) / 2;
@@ -6527,27 +6642,29 @@ class HubController {
         const dx = (x + tile * 0.5 - cx) / half;
         const dy = (y + tile * 0.5 - cy) / half;
         const dist = Math.hypot(dx, dy);
+        const ang = Math.atan2(dy, dx);
+        const localOpen = openRadius * shapeScale(ang, shape);
 
         const gx = Math.floor(x / tile);
         const gy = Math.floor(y / tile);
-        const staticNoise = (blockHash(gx, gy, seed) - 0.5) * 0.22;
-        const liveFlicker = (blockHash(gx, gy, seed + pulseTime * 0.13) - 0.5) * 0.06;
+        const staticNoise = (blockHash(gx, gy, seed) - 0.5) * 0.21;
+        const liveFlicker = (blockHash(gx, gy, seed + pulseTime * 0.13) - 0.5) * 0.055;
 
-        if (dist + staticNoise + liveFlicker < openRadius) {
+        if (dist + staticNoise + liveFlicker < localOpen) {
           const sx = x - offset;
           const sy = y - offset;
           ctx.drawImage(previewCanvas, sx, sy, tile, tile, x, y, tile, tile);
 
           // Occasional hot pixel edge highlight right along the jagged tear
-          if (dist + staticNoise > openRadius - 0.055) {
-            ctx.fillStyle = `rgba(57, 211, 83, ${(0.18 + h * 0.22).toFixed(3)})`;
+          if (dist + staticNoise > localOpen - 0.055) {
+            ctx.fillStyle = `rgba(57, 211, 83, ${(0.20 + h * 0.24).toFixed(3)})`;
             ctx.fillRect(x, y, tile, tile);
           }
         }
       }
     }
 
-    // LAYER 2: Dense Radial ASCII Event Horizon Halo
+    // LAYER 2: Dense Radial ASCII Event Horizon hugging each portal's unique contour
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
@@ -6558,21 +6675,26 @@ class HubController {
         g.char = hubRandGlyph();
       }
 
-      // Expand halo outward on hover / fall
-      const dynR = g.radius + h * 0.075 + fallBoost * 0.45 + Math.sin(t * 0.002 + g.phase) * 0.012;
-      const distFromRim = dynR - openRadius;
+      const contour = shapeScale(g.angle, shape);
+      const localOpen = openRadius * contour;
+
+      // Expand halo outward on hover / fall along the portal's unique silhouette
+      const baseR = g.radius * contour;
+      const dynR = baseR + h * 0.075 + fallBoost * 0.45 + Math.sin(t * 0.002 + g.phase) * 0.012;
+      const distFromRim = dynR - localOpen;
+      const maxOuter = Math.min(0.98, 0.96 * contour);
 
       // Skip glyphs deep inside the open breach core (keep slight edge overlap for torn-code feel)
       if (distFromRim < -0.045) continue;
-      if (dynR > 0.99) continue;
+      if (dynR > maxOuter) continue;
 
       const x = cx + Math.cos(g.angle) * dynR * half;
       const y = cy + Math.sin(g.angle) * dynR * half;
 
       // Radial brightness falloff: hottest right at the jagged rim, decaying to black
       const rimGlow = hubClamp(1 - Math.abs(distFromRim) / 0.14, 0, 1);
-      const outerFade = hubClamp(1 - (dynR - openRadius) / (0.98 - openRadius), 0, 1);
-      const alpha = hubClamp(outerFade * (0.28 + rimGlow * 0.72) * (1 + h * 0.28), 0.05, 1);
+      const outerFade = hubClamp(1 - (dynR - localOpen) / Math.max(0.15, maxOuter - localOpen), 0, 1);
+      const alpha = hubClamp(outerFade * (0.30 + rimGlow * 0.70) * (1 + h * 0.28), 0.06, 1);
 
       let r = 57, gr = 211, b = 83;
       if (rimGlow > 0.55) {
