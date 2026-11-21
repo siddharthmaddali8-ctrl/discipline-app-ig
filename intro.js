@@ -38,15 +38,22 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const randInt = (n) => Math.floor(Math.random() * n);
 const randGlyph = () => randInt(GLYPHS.length);
 
-function buildPalette(base, hot) {
+function buildPalette(base, hot, isRed = false) {
   const out = [];
+  const shadow = isRed ? [95, 10, 8] : [14, 64, 26];
   for (let i = 0; i < LEVELS; i++) {
     const b = i / (LEVELS - 1);
-    const heat = clamp((b - 0.72) / 0.28, 0, 1);
-    const r = Math.round(base[0] + (hot[0] - base[0]) * heat);
-    const g = Math.round(base[1] + (hot[1] - base[1]) * heat);
-    const bl = Math.round(base[2] + (hot[2] - base[2]) * heat);
-    out.push(`rgba(${r},${g},${bl},${(0.06 + 0.94 * b).toFixed(3)})`);
+    const mid = clamp(b / 0.65, 0, 1);
+    const heat = clamp((b - 0.68) / 0.32, 0, 1);
+    const r0 = shadow[0] + (base[0] - shadow[0]) * mid;
+    const g0 = shadow[1] + (base[1] - shadow[1]) * mid;
+    const b0 = shadow[2] + (base[2] - shadow[2]) * mid;
+    const r = Math.round(r0 + (hot[0] - r0) * heat);
+    const g = Math.round(g0 + (hot[1] - g0) * heat);
+    const bl = Math.round(b0 + (hot[2] - b0) * heat);
+    // Floor alpha so there are ZERO dead black holes — seamless glowing wall
+    const alpha = isRed ? (0.35 + 0.65 * b) : (0.28 + 0.72 * b);
+    out.push(`rgba(${r},${g},${bl},${alpha.toFixed(3)})`);
   }
   return out;
 }
@@ -93,8 +100,8 @@ export class IntroController {
     this.worms = [];
     this.nextWorm = 0;
 
-    this.inkPalette = buildPalette(INK, INK_HOT);
-    this.redPalette = buildPalette(RED, RED_HOT);
+    this.inkPalette = buildPalette(INK, INK_HOT, false);
+    this.redPalette = buildPalette(RED, RED_HOT, true);
 
     this.loop = this.loop.bind(this);
     this.bindUI();
@@ -346,6 +353,12 @@ export class IntroController {
     this.noise.height = Math.ceil(H / 3);
     this.noiseCtx = this.noise.getContext('2d');
     this.noiseImg = this.noiseCtx.createImageData(this.noise.width, this.noise.height);
+
+    // 1/4-res offscreen phosphor bloom buffer for lush 3D CRT glow
+    this.bloomCanvas = document.createElement('canvas');
+    this.bloomCanvas.width = Math.max(1, Math.ceil(W / 4));
+    this.bloomCanvas.height = Math.max(1, Math.ceil(H / 4));
+    this.bloomCtx = this.bloomCanvas.getContext('2d');
   }
 
   // ------------------------------------------------------ 3D ONI GEOMETRY --
@@ -373,48 +386,32 @@ export class IntroController {
     const cpitch = Math.cos(pitchVal), spitch = Math.sin(pitchVal);
     const P = (x, y, z) => this.project3D(x, y, z, cx, cy, scaleVal, cyaw, syaw, cpitch, spitch);
 
+    // Pure 3D heightfield: 0 = flat seamless wall, 255 = highest protruding 3D relief
     offCtx.fillStyle = '#000';
     offCtx.fillRect(0, 0, mw, mh);
     redCtx.fillStyle = '#000';
     redCtx.fillRect(0, 0, mw, mh);
 
-    // Background wall ambient density
-    offCtx.fillStyle = 'rgba(115, 115, 115, 1)';
-    offCtx.fillRect(0, 0, mw, mh);
-
-    // Mouse-reactive light vector
+    // Mouse-reactive light vector for eye pupils
     const lightDx = (mouseX - (cx / mw * W)) / W;
     const lightDy = (mouseY - (cy / mh * H)) / H;
     const lightDist = Math.sqrt(lightDx * lightDx + lightDy * lightDy) + 0.1;
     const lx = lightDx / lightDist;
     const ly = lightDy / lightDist;
 
-    // 1. Dark silhouette outline (carves helmet from background)
-    offCtx.filter = 'blur(6px)';
-    offCtx.fillStyle = 'rgba(6, 6, 6, 0.98)';
-    offCtx.beginPath();
-    const helmetHalo = [
-      P(0, -0.98, 0.35), P(0.24, -0.92, 0.38), P(0.42, -0.65, 0.32), P(0.44, -0.38, 0.25),
-      P(0.46, -0.10, 0.22), P(0.38, 0.18, 0.24), P(0.26, 0.42, 0.20),
-      P(0, 0.52, 0.16),
-      P(-0.26, 0.42, 0.20), P(-0.38, 0.18, 0.24), P(-0.46, -0.10, 0.22),
-      P(-0.44, -0.38, 0.25), P(-0.42, -0.65, 0.32), P(-0.24, -0.92, 0.38)
-    ];
-    helmetHalo.forEach((pt, i) => i === 0 ? offCtx.moveTo(pt.x, pt.y) : offCtx.lineTo(pt.x, pt.y));
-    offCtx.closePath();
-    offCtx.fill();
-    offCtx.filter = 'none';
+    // Smooth sculpted bevel blur so 3D surface normals slope organically out of the code wall
+    offCtx.filter = 'blur(3.2px)';
 
-    // 2. SAMURAI KABUTO DOME (Hachi - Armored Helmet Bowl)
+    // 1. SAMURAI KABUTO DOME (Hachi - Armored Helmet Bowl)
     const domeCenter = P(0, -0.30, 0.20);
     const domeGrad = offCtx.createRadialGradient(
-      domeCenter.x + lx * 20, domeCenter.y + ly * 20, 5,
-      domeCenter.x, domeCenter.y, scaleVal * 0.48
+      domeCenter.x, domeCenter.y - 6, 4,
+      domeCenter.x, domeCenter.y, scaleVal * 0.46
     );
-    domeGrad.addColorStop(0, 'rgba(230, 230, 230, 1)');
-    domeGrad.addColorStop(0.5, 'rgba(140, 140, 140, 1)');
-    domeGrad.addColorStop(0.85, 'rgba(40, 40, 40, 1)');
-    domeGrad.addColorStop(1, 'rgba(10, 10, 10, 1)');
+    domeGrad.addColorStop(0, 'rgba(215, 215, 215, 1)');
+    domeGrad.addColorStop(0.55, 'rgba(150, 150, 150, 1)');
+    domeGrad.addColorStop(0.88, 'rgba(75, 75, 75, 1)');
+    domeGrad.addColorStop(1, 'rgba(18, 18, 18, 1)');
     offCtx.fillStyle = domeGrad;
     offCtx.beginPath();
     const domePts = [
@@ -426,19 +423,19 @@ export class IntroController {
     offCtx.closePath();
     offCtx.fill();
 
-    // Helmet vertical rib plates (Suji-Bachi Kabuto)
+    // Helmet vertical rib plates (Suji-Bachi Kabuto) — raised 3D ridges
     [-0.15, -0.07, 0, 0.07, 0.15].forEach(rx => {
       const p1 = P(rx, -0.50, 0.22);
       const p2 = P(rx * 1.3, -0.12, 0.28);
       offCtx.beginPath();
       offCtx.moveTo(p1.x, p1.y);
       offCtx.lineTo(p2.x, p2.y);
-      offCtx.strokeStyle = 'rgba(255, 255, 255, 0.6)';
-      offCtx.lineWidth = 1.6;
+      offCtx.strokeStyle = 'rgba(245, 245, 245, 0.85)';
+      offCtx.lineWidth = 2.4;
       offCtx.stroke();
     });
 
-    // 3. KABUTO BROW VISOR (Mabisashi - Front Helmet Visor Plate)
+    // 2. KABUTO BROW VISOR (Mabisashi - Front Helmet Visor Plate)
     offCtx.beginPath();
     const visorPts = [
       P(-0.28, -0.16, 0.28), P(-0.12, -0.18, 0.35), P(0, -0.18, 0.38),
@@ -447,69 +444,61 @@ export class IntroController {
     ];
     visorPts.forEach((pt, i) => i === 0 ? offCtx.moveTo(pt.x, pt.y) : offCtx.lineTo(pt.x, pt.y));
     offCtx.closePath();
-    offCtx.fillStyle = 'rgba(245, 245, 245, 1)';
+    offCtx.fillStyle = 'rgba(240, 240, 240, 1)';
     offCtx.fill();
-    offCtx.strokeStyle = 'rgba(20, 20, 20, 0.9)';
-    offCtx.lineWidth = 2;
-    offCtx.stroke();
 
-    // 4. SAMURAI CREST (Maedate & Kuwagata Golden Stag Horns)
+    // 3. SAMURAI CREST (Maedate & Kuwagata Stag Horns)
     const emblemCenter = P(0, -0.25, 0.40);
     offCtx.beginPath();
-    offCtx.arc(emblemCenter.x, emblemCenter.y, 9 * emblemCenter.k, 0, Math.PI * 2);
+    offCtx.arc(emblemCenter.x, emblemCenter.y, 10 * emblemCenter.k, 0, Math.PI * 2);
     offCtx.fillStyle = 'rgba(255, 255, 255, 1)';
     offCtx.fill();
-    offCtx.strokeStyle = 'rgba(20, 20, 20, 0.9)';
-    offCtx.lineWidth = 2;
-    offCtx.stroke();
 
     // Kuwagata Horns (Wide sweeping curved blades rising from the center emblem)
     for (const side of [-1, 1]) {
       const kuwagata = [
-        [0.03 * side, -0.26, 0.38, 0.04],
-        [0.12 * side, -0.38, 0.40, 0.055],
-        [0.24 * side, -0.55, 0.42, 0.065],
-        [0.36 * side, -0.72, 0.45, 0.058],
-        [0.42 * side, -0.88, 0.46, 0.042],
-        [0.38 * side, -0.98, 0.48, 0.022],
-        [0.26 * side, -1.04, 0.48, 0.008]
+        [0.03 * side, -0.26, 0.38, 0.044],
+        [0.12 * side, -0.38, 0.40, 0.060],
+        [0.24 * side, -0.55, 0.42, 0.070],
+        [0.36 * side, -0.72, 0.45, 0.062],
+        [0.42 * side, -0.88, 0.46, 0.046],
+        [0.38 * side, -0.98, 0.48, 0.025],
+        [0.26 * side, -1.04, 0.48, 0.010]
       ];
 
       offCtx.beginPath();
       kuwagata.forEach((seg, i) => {
-        const p = P(seg[0] - seg[3] * 0.5 * side, seg[1], seg[2]);
+        const p = P(seg[0] - seg[3] * 0.52 * side, seg[1], seg[2]);
         i === 0 ? offCtx.moveTo(p.x, p.y) : offCtx.lineTo(p.x, p.y);
       });
       for (let i = kuwagata.length - 1; i >= 0; i--) {
         const seg = kuwagata[i];
-        const p = P(seg[0] + seg[3] * 0.7 * side, seg[1], seg[2]);
+        const p = P(seg[0] + seg[3] * 0.72 * side, seg[1], seg[2]);
         offCtx.lineTo(p.x, p.y);
       }
       offCtx.closePath();
 
-      // Kuwagata specular gleam reflecting mouse light
       const baseP = P(0.03 * side, -0.26, 0.38);
       const tipP = P(0.26 * side, -1.04, 0.48);
       const kGrad = offCtx.createLinearGradient(baseP.x, baseP.y, tipP.x, tipP.y);
-      const lightAlign = (side * lx > 0) ? 0.9 : 0.4;
-      kGrad.addColorStop(0, 'rgba(180, 180, 180, 1)');
-      kGrad.addColorStop(0.5, `rgba(${Math.round(200 + 55 * lightAlign)}, ${Math.round(200 + 55 * lightAlign)}, ${Math.round(200 + 55 * lightAlign)}, 1)`);
+      kGrad.addColorStop(0, 'rgba(190, 190, 190, 1)');
+      kGrad.addColorStop(0.55, 'rgba(235, 235, 235, 1)');
       kGrad.addColorStop(1, 'rgba(255, 255, 255, 1)');
       offCtx.fillStyle = kGrad;
       offCtx.fill();
 
-      // Center ridge line down horn blade
+      // Raised center ridge spine down horn blade for crisp 3D bevel normals
       offCtx.beginPath();
       kuwagata.forEach((seg, i) => {
         const p = P(seg[0], seg[1], seg[2]);
         i === 0 ? offCtx.moveTo(p.x, p.y) : offCtx.lineTo(p.x, p.y);
       });
-      offCtx.strokeStyle = 'rgba(25, 25, 25, 0.85)';
-      offCtx.lineWidth = 1.8;
+      offCtx.strokeStyle = 'rgba(255, 255, 255, 0.95)';
+      offCtx.lineWidth = 2.2;
       offCtx.stroke();
     }
 
-    // 5. FUKIKAESHI (Flared Armored Temple Wing Plates)
+    // 4. FUKIKAESHI (Flared Armored Temple Wing Plates)
     for (const side of [-1, 1]) {
       offCtx.beginPath();
       const wingPts = [
@@ -518,16 +507,13 @@ export class IntroController {
       ];
       wingPts.forEach((pt, i) => i === 0 ? offCtx.moveTo(pt.x, pt.y) : offCtx.lineTo(pt.x, pt.y));
       offCtx.closePath();
-      offCtx.fillStyle = 'rgba(190, 190, 190, 1)';
+      offCtx.fillStyle = 'rgba(185, 185, 185, 1)';
       offCtx.fill();
-      offCtx.strokeStyle = 'rgba(25, 25, 25, 0.9)';
-      offCtx.lineWidth = 2;
-      offCtx.stroke();
     }
 
-    // 6. ONI MENPO (Demonic Armored Face Mask)
-    // Deep shadow cast by helmet visor over the eyes
-    offCtx.fillStyle = 'rgba(4, 4, 4, 0.98)';
+    // 5. ONI MENPO (Demonic Armored Face Mask)
+    // Recessed eye-socket trough (casts natural 3D shadow without punching a black hole)
+    offCtx.fillStyle = 'rgba(38, 38, 38, 0.95)';
     offCtx.beginPath();
     const eyeShadow = [
       P(-0.25, -0.10, 0.28), P(0.25, -0.10, 0.28), P(0.22, 0.04, 0.24), P(-0.22, 0.04, 0.24)
@@ -536,7 +522,7 @@ export class IntroController {
     offCtx.closePath();
     offCtx.fill();
 
-    // Angular Menpo Cheek Plates
+    // Sculpted Menpo Cheek Plates
     for (const side of [-1, 1]) {
       const c1 = P(0.08 * side, 0.03, 0.25);
       const c2 = P(0.28 * side, 0.08, 0.28);
@@ -548,35 +534,25 @@ export class IntroController {
       offCtx.lineTo(c3.x, c3.y);
       offCtx.lineTo(c4.x, c4.y);
       offCtx.closePath();
-      offCtx.fillStyle = 'rgba(180, 180, 180, 0.95)';
+      offCtx.fillStyle = 'rgba(205, 205, 205, 0.98)';
       offCtx.fill();
-      offCtx.strokeStyle = 'rgba(30, 30, 30, 0.8)';
-      offCtx.lineWidth = 2;
-      offCtx.stroke();
     }
 
-    // Fierce Hooked Oni Nose Guard
+    // Fierce Hooked Oni Nose Guard (high protruding bridge)
     const nBridge = P(0, -0.06, 0.32);
     const nTip = P(0, 0.12, 0.38);
-    const nL = P(-0.07, 0.13, 0.30);
-    const nR = P(0.07, 0.13, 0.30);
+    const nL = P(-0.075, 0.13, 0.30);
+    const nR = P(0.075, 0.13, 0.30);
     offCtx.beginPath();
     offCtx.moveTo(nBridge.x, nBridge.y);
     offCtx.lineTo(nR.x, nR.y);
     offCtx.lineTo(nTip.x, nTip.y);
     offCtx.lineTo(nL.x, nL.y);
     offCtx.closePath();
-    offCtx.fillStyle = 'rgba(235, 235, 235, 1)';
+    offCtx.fillStyle = 'rgba(248, 248, 248, 1)';
     offCtx.fill();
 
-    // Nostril hollows
-    const nosL = P(-0.035, 0.14, 0.28);
-    const nosR = P(0.035, 0.14, 0.28);
-    offCtx.fillStyle = '#000';
-    offCtx.beginPath(); offCtx.arc(nosL.x, nosL.y, 2.5 * nosL.k, 0, Math.PI * 2); offCtx.fill();
-    offCtx.beginPath(); offCtx.arc(nosR.x, nosR.y, 2.5 * nosR.k, 0, Math.PI * 2); offCtx.fill();
-
-    // Snarling Menpo Mouth with Tusks (Kiba)
+    // Snarling Menpo Mouth Cavity (soft recessed depth)
     const mTopL = P(-0.19, 0.22, 0.22);
     const mTopM = P(0, 0.20, 0.26);
     const mTopR = P(0.19, 0.22, 0.22);
@@ -590,10 +566,11 @@ export class IntroController {
     offCtx.lineTo(mBotR.x, mBotR.y);
     offCtx.quadraticCurveTo(mBotM.x, mBotM.y, mBotL.x, mBotL.y);
     offCtx.closePath();
-    offCtx.fillStyle = 'rgba(2, 2, 2, 0.98)';
+    offCtx.fillStyle = 'rgba(32, 32, 32, 0.92)';
     offCtx.fill();
 
-    // Sharp Upper Fangs
+    // Sharp Upper Fangs & Lower Tusks (protruding white height)
+    offCtx.filter = 'blur(1.5px)';
     for (const side of [-1, 1]) {
       const fBase = P(0.12 * side, 0.21, 0.24);
       const fTip = P(0.11 * side, 0.31, 0.26);
@@ -604,10 +581,7 @@ export class IntroController {
       offCtx.closePath();
       offCtx.fillStyle = 'rgba(255, 255, 255, 1)';
       offCtx.fill();
-    }
 
-    // Menacing Lower Tusks (Curving UP)
-    for (const side of [-1, 1]) {
       const tBase = P(0.16 * side, 0.38, 0.20);
       const tTip = P(0.15 * side, 0.24, 0.28);
       offCtx.beginPath();
@@ -618,7 +592,6 @@ export class IntroController {
       offCtx.fillStyle = 'rgba(255, 255, 255, 1)';
       offCtx.fill();
 
-      // Inner teeth row
       const tBase2 = P(0.06 * side, 0.39, 0.22);
       const tTip2 = P(0.055 * side, 0.30, 0.26);
       offCtx.beginPath();
@@ -626,18 +599,18 @@ export class IntroController {
       offCtx.lineTo(tBase2.x + 2.5 * side, tBase2.y);
       offCtx.lineTo(tTip2.x, tTip2.y);
       offCtx.closePath();
-      offCtx.fillStyle = 'rgba(240, 240, 240, 0.95)';
+      offCtx.fillStyle = 'rgba(235, 235, 235, 0.95)';
       offCtx.fill();
     }
 
-    // Armored Chin (Otakebi)
+    // Armored Chin (Otakebi) & Tiered Throat Guard (Yodarekake)
+    offCtx.filter = 'blur(2.8px)';
     const chinP = P(0, 0.46, 0.20);
     offCtx.beginPath();
-    offCtx.arc(chinP.x, chinP.y, 7 * chinP.k, 0, Math.PI * 2);
-    offCtx.fillStyle = 'rgba(220, 220, 220, 0.9)';
+    offCtx.arc(chinP.x, chinP.y, 8 * chinP.k, 0, Math.PI * 2);
+    offCtx.fillStyle = 'rgba(225, 225, 225, 0.95)';
     offCtx.fill();
 
-    // Tiered Throat Guard (Yodarekake)
     [0.50, 0.56, 0.62].forEach((ty, idx) => {
       const w = 0.22 - idx * 0.04;
       const y1 = P(-w, ty, 0.16);
@@ -645,12 +618,13 @@ export class IntroController {
       offCtx.beginPath();
       offCtx.moveTo(y1.x, y1.y);
       offCtx.lineTo(y2.x, y2.y);
-      offCtx.strokeStyle = 'rgba(160, 160, 160, 0.8)';
-      offCtx.lineWidth = 3.5;
+      offCtx.strokeStyle = 'rgba(175, 175, 175, 0.85)';
+      offCtx.lineWidth = 4.2;
       offCtx.stroke();
     });
+    offCtx.filter = 'none';
 
-    // 7. PIERCING GLOWING RED DEMONIC EYES & SNARL
+    // 6. PIERCING GLOWING RED DEMONIC EYES & SNARL
     const eyeCoords = [];
     for (const side of [-1, 1]) {
       const e1 = P(0.06 * side, -0.04, 0.26);
@@ -667,7 +641,6 @@ export class IntroController {
       redCtx.fillStyle = 'rgba(255, 35, 15, 1)';
       redCtx.fill();
 
-      // Demonic pupil tracking towards mouse / light direction
       const midX = (e1.x + e2.x + e3.x + e4.x) / 4;
       const midY = (e1.y + e2.y + e3.y + e4.y) / 4;
       const pupilDx = clamp(lx * 3.5, -3.5, 3.5);
@@ -681,7 +654,6 @@ export class IntroController {
       eyeCoords.push([midX / mw * W, midY / mh * H]);
     }
 
-    // Red glow inside snarling teeth
     redCtx.beginPath();
     redCtx.moveTo(mTopL.x, mTopL.y);
     redCtx.quadraticCurveTo(mTopM.x, mTopM.y, mTopR.x, mTopR.y);
@@ -746,7 +718,7 @@ export class IntroController {
     const targetX = this.pointer ? this.pointer.x : (cx / mw * W + Math.cos(t * 0.0018) * 200);
     const targetY = this.pointer ? this.pointer.y : (cy / mh * H + Math.sin(t * 0.0024) * 140);
 
-    // Render 3D Samurai Kabuto Oni Mask with mouse dynamic light to offscreen buffer
+    // Render 3D Samurai Kabuto Oni Mask heightfield to offscreen buffer
     this.renderSamuraiKabutoOniMask(this.yaw, this.pitch + breath, cx, cy, scaleVal, targetX, targetY);
 
     const fd = this.offCtx.getImageData(0, 0, mw, mh).data;
@@ -756,7 +728,11 @@ export class IntroController {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
-    // Render Matrix Glyphs with 3D Depth & Dynamic Mouse Lighting
+    const maskCenterX = (cx / mw) * W;
+    const maskCenterY = (cy / mh) * H;
+    const sampleH = (sx, sy) => fd[(clamp(sy, 0, mh - 1) * mw + clamp(sx, 0, mw - 1)) * 4] / 255;
+
+    // Render Seamless 3D Bas-Relief Matrix Glyphs with Normal-Mapped Lighting & Topographic Warping
     for (let r = 0; r < rows; r++) {
       const py = Math.min(mh - 1, Math.floor((r * ch / H) * mh));
       for (let c = 0; c < cols; c++) {
@@ -769,43 +745,99 @@ export class IntroController {
         const px = Math.min(mw - 1, Math.floor((c * cw / W) * mw));
         const idx = (py * mw + px) * 4;
 
-        const maskB = fd[idx] / 255;
+        const hC = fd[idx] / 255;
         const redB = rd[idx] / 255;
 
         const x = c * cw + cw / 2;
         const y = r * ch + ch / 2;
-
-        // Distance to mouse pointer target
         const mDist = Math.hypot(x - targetX, y - targetY);
 
         const i = r * cols + c;
         let glyph = GLYPHS[this.chars[i]];
 
+        // Compute 3D surface normal from heightfield gradient
+        let nx = 0, ny = 0, nz = 1;
+        if (hC > 0.01 && faceE > 0.01) {
+          const hL = sampleH(px - 2, py);
+          const hR = sampleH(px + 2, py);
+          const hU = sampleH(px, py - 2);
+          const hD = sampleH(px, py + 2);
+          nx = (hL - hR) * 4.2;
+          ny = (hU - hD) * 4.2;
+          const nLen = Math.sqrt(nx * nx + ny * ny + 1);
+          nx /= nLen;
+          ny /= nLen;
+          nz = 1 / nLen;
+        }
+
+        // 3D Topographic Grid Warping: rows physically bend & bulge over the Samurai mask!
+        const lift = hC * faceE;
+        const wx = x + (nx * lift * 10) + (x - maskCenterX) * lift * 0.038;
+        const wy = y + (ny * lift * 8) - lift * 5.5;
+
         if (redB > 0.22 && faceE > 0.1) {
-          // Demonic eyes & snarl: glowing crimson
-          const redVal = level(redB * faceE * (0.82 + 0.18 * Math.sin(t * 0.005)));
+          // Piercing glowing crimson demonic eyes & snarl
+          const redVal = level(clamp(redB * faceE * (0.86 + 0.14 * Math.sin(t * 0.005)), 0.35, 1));
           ctx.fillStyle = this.redPalette[redVal];
-          ctx.fillText(glyph, x, y);
+          ctx.fillText(glyph, wx, wy);
         } else {
-          // Phosphor green ASCII matrix with specular light & glyph disturbance from mouse
-          let b = 0.42 * this.jitter[i];
-          if (faceE > 0) {
-            const maskContrast = maskB < 0.18 ? maskB * 0.22 : (maskB > 0.65 ? Math.min(1, maskB * 1.18) : maskB);
-            b = b * (1 - faceE) + maskContrast * (0.8 + 0.2 * this.jitter[i]) * faceE;
+          // Continuous seamless glowing phosphor wall base (ZERO dead black spots)
+          let wallB = (0.36 + 0.08 * Math.sin(r * 0.18 + t * 0.001)) * this.jitter[i];
+          let b = wallB;
+
+          if (faceE > 0 && hC > 0.01) {
+            // 3D directional light vector following mouse + subtle top-front key light
+            const ldx = clamp((targetX - x) / 340, -0.85, 0.85);
+            const ldy = clamp((targetY - y) / 340 - 0.28, -0.85, 0.85);
+            const ldz = 0.78;
+            const lLen = Math.sqrt(ldx * ldx + ldy * ldy + ldz * ldz);
+            const lx = ldx / lLen, ly = ldy / lLen, lz = ldz / lLen;
+
+            // Diffuse shading
+            const diff = clamp(nx * lx + ny * ly + nz * lz, 0, 1);
+
+            // Blinn-Phong specular highlight on metallic helmet & horn slopes
+            const hx = lx, hy = ly, hz = lz + 1;
+            const hLen = Math.sqrt(hx * hx + hy * hy + hz * hz);
+            const ndoth = clamp((nx * hx + ny * hy + nz * hz) / hLen, 0, 1);
+            const spec = Math.pow(ndoth, 10);
+
+            // Smooth bas-relief shading: rich shadow depth on away-facing slopes, hot phosphor on ridges
+            const reliefB = clamp(0.14 + diff * 0.62 + spec * 0.56 + hC * 0.22, 0.12, 1.0);
+            const blend = clamp(hC * 4.5, 0, 1) * faceE;
+            b = wallB * (1 - blend) + reliefB * (0.86 + 0.14 * this.jitter[i]) * blend;
           }
-          // Dynamic mouse point light reflection
+
+          // Dynamic mouse point light reflection across both wall & helmet
           if (mDist < 260 && faceE > 0.15) {
-            const lightGleam = (1 - mDist / 260) * 0.50;
+            const lightGleam = (1 - mDist / 260) * 0.36;
             b = Math.min(1, b + lightGleam);
             if (Math.random() < lightGleam * 0.22) {
               this.chars[i] = randGlyph();
               glyph = GLYPHS[this.chars[i]];
             }
           }
-          ctx.fillStyle = this.inkPalette[level(b)];
-          ctx.fillText(glyph, x, y);
+
+          ctx.fillStyle = this.inkPalette[level(clamp(b, 0.10, 1))];
+          ctx.fillText(glyph, wx, wy);
         }
       }
+    }
+
+    // Lush CRT Phosphor Bloom Pass (gives bright 3D ridges warm glowing halation like shvgvn.com)
+    if (this.bloomCanvas && this.bloomCtx && !this.reduced) {
+      const bw = this.bloomCanvas.width;
+      const bh = this.bloomCanvas.height;
+      this.bloomCtx.clearRect(0, 0, bw, bh);
+      this.bloomCtx.filter = 'blur(5px)';
+      this.bloomCtx.drawImage(this.canvas, 0, 0, bw, bh);
+      this.bloomCtx.filter = 'none';
+
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = 0.42;
+      ctx.drawImage(this.bloomCanvas, 0, 0, W, H);
+      ctx.restore();
     }
 
     // Occasional glyph shimmer
