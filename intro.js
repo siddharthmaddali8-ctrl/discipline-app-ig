@@ -40,11 +40,11 @@ const randGlyph = () => randInt(GLYPHS.length);
 
 function buildPalette(base, hot, isRed = false) {
   const out = [];
-  const shadow = isRed ? [95, 10, 8] : [12, 54, 22];
+  const shadow = isRed ? [95, 10, 8] : [14, 62, 25];
   for (let i = 0; i < LEVELS; i++) {
     const b = i / (LEVELS - 1);
-    const mid = clamp(b / 0.72, 0, 1);
-    const heat = clamp((b - 0.82) / 0.18, 0, 1);
+    const mid = clamp(b / 0.68, 0, 1);
+    const heat = clamp((b - 0.76) / 0.24, 0, 1);
     const r0 = shadow[0] + (base[0] - shadow[0]) * mid;
     const g0 = shadow[1] + (base[1] - shadow[1]) * mid;
     const b0 = shadow[2] + (base[2] - shadow[2]) * mid;
@@ -52,7 +52,7 @@ function buildPalette(base, hot, isRed = false) {
     const g = Math.round(g0 + (hot[1] - g0) * heat);
     const bl = Math.round(b0 + (hot[2] - b0) * heat);
     // Floor alpha so there are ZERO dead black holes — seamless glowing wall
-    const alpha = isRed ? (0.35 + 0.65 * b) : (0.26 + 0.70 * b);
+    const alpha = isRed ? (0.35 + 0.65 * b) : (0.28 + 0.72 * b);
     out.push(`rgba(${r},${g},${bl},${alpha.toFixed(3)})`);
   }
   return out;
@@ -833,7 +833,7 @@ export class IntroController {
           ctx.fillText(glyph, wx, wy);
         } else {
           // Continuous seamless glowing phosphor wall base (ZERO dead black spots)
-          let wallB = (0.30 + 0.06 * Math.sin(r * 0.18 + t * 0.001)) * this.jitter[i];
+          let wallB = (0.33 + 0.07 * Math.sin(r * 0.18 + t * 0.001)) * this.jitter[i];
 
           // Soft 3D cast drop shadow on the wall behind the protruding Samurai mask
           if (faceE > 0.1 && hC < 0.22) {
@@ -848,48 +848,48 @@ export class IntroController {
 
           if (faceE > 0 && hC > 0.01) {
             // 3D directional light vector following mouse + overhead key light
-            const ldx = clamp((targetX - x) / 340, -0.85, 0.85);
-            const ldy = clamp((targetY - y) / 340 - 0.28, -0.85, 0.85);
-            const ldz = 0.76;
+            const ldx = clamp((targetX - x) / 330, -0.86, 0.86);
+            const ldy = clamp((targetY - y) / 330 - 0.28, -0.86, 0.86);
+            const ldz = 0.74;
             const lLen = Math.sqrt(ldx * ldx + ldy * ldy + ldz * ldz);
             const lx = ldx / lLen, ly = ldy / lLen, lz = ldz / lLen;
 
             // Diffuse shading
             const diff = clamp(nx * lx + ny * ly + nz * lz, 0, 1);
 
-            // Controlled Blinn-Phong specular highlight (rich phosphor green, never blown-out white)
+            // Balanced Blinn-Phong specular highlight (luminous phosphor green with crisp highlights)
             const hx = lx, hy = ly, hz = lz + 1;
             const hLen = Math.sqrt(hx * hx + hy * hy + hz * hz);
             const ndoth = clamp((nx * hx + ny * hy + nz * hz) / hLen, 0, 1);
-            const spec = Math.pow(ndoth, 12);
+            const spec = Math.pow(ndoth, 10.5);
 
             // Subtle Fresnel rim highlight so protruding contours catch light cleanly
-            const rim = Math.pow(1 - nz, 2.0) * 0.28;
+            const rim = Math.pow(1 - nz, 1.9) * 0.34;
 
-            // Balanced 3D protrusion luminance: dimmed & rich phosphor green with crisp ridge accents
-            const reliefB = clamp(0.08 + diff * 0.42 + spec * 0.34 + rim + hC * 0.16, 0.08, 0.88);
+            // Sweet-spot 3D protrusion luminance: vibrant phosphor green, never washed out or too dark
+            const reliefB = clamp(0.11 + diff * 0.50 + spec * 0.46 + rim + hC * 0.21, 0.10, 0.95);
             const blend = clamp(hC * 3.8, 0, 1) * faceE;
-            b = wallB * (1 - blend) + reliefB * (0.88 + 0.12 * this.jitter[i]) * blend;
+            b = wallB * (1 - blend) + reliefB * (0.87 + 0.13 * this.jitter[i]) * blend;
           }
 
           // Dynamic mouse point light reflection across both wall & helmet
-          if (mDist < 240 && faceE > 0.15) {
-            const lightGleam = (1 - mDist / 240) * 0.24;
-            b = Math.min(0.92, b + lightGleam);
-            if (Math.random() < lightGleam * 0.20) {
+          if (mDist < 250 && faceE > 0.15) {
+            const lightGleam = (1 - mDist / 250) * 0.30;
+            b = Math.min(0.97, b + lightGleam);
+            if (Math.random() < lightGleam * 0.21) {
               this.chars[i] = randGlyph();
               glyph = GLYPHS[this.chars[i]];
             }
           }
 
-          ctx.fillStyle = this.inkPalette[level(clamp(b, 0.06, 0.94))];
+          ctx.fillStyle = this.inkPalette[level(clamp(b, 0.08, 0.98))];
           ctx.fillText(glyph, wx, wy);
         }
       }
     }
     ctx.font = this.font;
 
-    // Controlled CRT Phosphor Bloom Pass (lush glow without washing out detail)
+    // Balanced CRT Phosphor Bloom Pass
     if (this.bloomCanvas && this.bloomCtx && !this.reduced) {
       const bw = this.bloomCanvas.width;
       const bh = this.bloomCanvas.height;
@@ -900,7 +900,7 @@ export class IntroController {
 
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
-      ctx.globalAlpha = 0.26;
+      ctx.globalAlpha = 0.34;
       ctx.drawImage(this.bloomCanvas, 0, 0, W, H);
       ctx.restore();
     }
