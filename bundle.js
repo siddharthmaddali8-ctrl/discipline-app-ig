@@ -5194,6 +5194,12 @@ class IntroController {
     const rows = Math.ceil(H / ch);
     Object.assign(this, { cw, ch, cols, rows });
     this.font = `700 ${Math.round(ch * 0.88)}px "JetBrains Mono", ui-monospace, Consolas, monospace`;
+    // 6 perspective-scaled font buckets so protruding 3D mask ridges physically enlarge toward the camera
+    const scales = [0.84, 0.92, 1.02, 1.14, 1.28, 1.44];
+    this.fonts = scales.map((s, idx) => {
+      const weight = idx >= 4 ? 800 : 700;
+      return `${weight} ${Math.max(9, Math.round(ch * 0.88 * s))}px "JetBrains Mono", ui-monospace, Consolas, monospace`;
+    });
 
     const n = cols * rows;
     this.chars = new Uint8Array(n);
@@ -5267,6 +5273,24 @@ class IntroController {
     const ly = lightDy / lightDist;
 
     // Smooth sculpted bevel blur so 3D surface normals slope organically out of the code wall
+    offCtx.filter = 'blur(4.5px)';
+
+    // 0. BROAD CONVEX 3D BULGE BASE (makes the entire Samurai head swell forward out of the wall!)
+    const bulgeCenter = P(0, -0.08, 0.25);
+    const bulgeR = scaleVal * 0.62;
+    const bulgeGrad = offCtx.createRadialGradient(
+      bulgeCenter.x, bulgeCenter.y, bulgeR * 0.08,
+      bulgeCenter.x, bulgeCenter.y, bulgeR
+    );
+    bulgeGrad.addColorStop(0, 'rgba(155, 155, 155, 1)');
+    bulgeGrad.addColorStop(0.52, 'rgba(95, 95, 95, 0.92)');
+    bulgeGrad.addColorStop(0.82, 'rgba(32, 32, 32, 0.55)');
+    bulgeGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    offCtx.fillStyle = bulgeGrad;
+    offCtx.beginPath();
+    offCtx.arc(bulgeCenter.x, bulgeCenter.y, bulgeR, 0, Math.PI * 2);
+    offCtx.fill();
+
     offCtx.filter = 'blur(3.2px)';
 
     // 1. SAMURAI KABUTO DOME (Hachi - Armored Helmet Bowl)
@@ -5599,7 +5623,12 @@ class IntroController {
     const maskCenterY = (cy / mh) * H;
     const sampleH = (sx, sy) => fd[(clamp(sy, 0, mh - 1) * mw + clamp(sx, 0, mw - 1)) * 4] / 255;
 
-    // Render Seamless 3D Bas-Relief Matrix Glyphs with Normal-Mapped Lighting & Topographic Warping
+    // Directional cast-shadow offset opposite the mouse light source
+    const shadowOffX = Math.round(clamp((targetX - maskCenterX) / (W * 0.5), -1, 1) * 7);
+    const shadowOffY = Math.round(clamp((targetY - maskCenterY) / (H * 0.5), -1, 1) * 6 - 3);
+    let lastFontIdx = -1;
+
+    // Render Seamless 3D Protruding Bas-Relief Matrix with Perspective Scaling, Depth Parallax & Cast Shadow
     for (let r = 0; r < rows; r++) {
       const py = Math.min(mh - 1, Math.floor((r * ch / H) * mh));
       for (let c = 0; c < cols; c++) {
@@ -5629,49 +5658,72 @@ class IntroController {
           const hR = sampleH(px + 2, py);
           const hU = sampleH(px, py - 2);
           const hD = sampleH(px, py + 2);
-          nx = (hL - hR) * 4.2;
-          ny = (hU - hD) * 4.2;
+          nx = (hL - hR) * 5.2;
+          ny = (hU - hD) * 5.2;
           const nLen = Math.sqrt(nx * nx + ny * ny + 1);
           nx /= nLen;
           ny /= nLen;
           nz = 1 / nLen;
         }
 
-        // 3D Topographic Grid Warping: rows physically bend & bulge over the Samurai mask!
+        // True 3D Perspective Camera Bulge + Depth Parallax (protruding ridges physically pop out of the screen!)
         const lift = hC * faceE;
-        const wx = x + (nx * lift * 10) + (x - maskCenterX) * lift * 0.038;
-        const wy = y + (ny * lift * 8) - lift * 5.5;
+        const persp = 1 / (1 - lift * 0.24);
+        const wx = maskCenterX + (x - maskCenterX) * persp + nx * lift * 18 + this.yaw * lift * 44;
+        const wy = maskCenterY + (y - maskCenterY) * persp + ny * lift * 14 + this.pitch * lift * 36 - lift * 7;
+
+        // Perspective font scaling: glyphs physically grow larger & bolder as they bulge toward the viewer
+        const fontIdx = this.fonts
+          ? clamp(Math.round(1 + lift * 4.2), 0, this.fonts.length - 1)
+          : 0;
+        if (this.fonts && fontIdx !== lastFontIdx) {
+          ctx.font = this.fonts[fontIdx];
+          lastFontIdx = fontIdx;
+        }
 
         if (redB > 0.22 && faceE > 0.1) {
           // Piercing glowing crimson demonic eyes & snarl
-          const redVal = level(clamp(redB * faceE * (0.86 + 0.14 * Math.sin(t * 0.005)), 0.35, 1));
+          const redVal = level(clamp(redB * faceE * (0.86 + 0.14 * Math.sin(t * 0.005)), 0.40, 1));
           ctx.fillStyle = this.redPalette[redVal];
           ctx.fillText(glyph, wx, wy);
         } else {
           // Continuous seamless glowing phosphor wall base (ZERO dead black spots)
-          let wallB = (0.36 + 0.08 * Math.sin(r * 0.18 + t * 0.001)) * this.jitter[i];
+          let wallB = (0.34 + 0.07 * Math.sin(r * 0.18 + t * 0.001)) * this.jitter[i];
+
+          // Soft 3D cast drop shadow on the wall behind the protruding Samurai mask
+          if (faceE > 0.1 && hC < 0.22) {
+            const occH = sampleH(px + shadowOffX, py + shadowOffY);
+            if (occH > 0.28) {
+              const shadowStrength = clamp((occH - 0.28) / 0.55, 0, 1) * faceE;
+              wallB *= (1 - shadowStrength * 0.62);
+            }
+          }
+
           let b = wallB;
 
           if (faceE > 0 && hC > 0.01) {
-            // 3D directional light vector following mouse + subtle top-front key light
-            const ldx = clamp((targetX - x) / 340, -0.85, 0.85);
-            const ldy = clamp((targetY - y) / 340 - 0.28, -0.85, 0.85);
-            const ldz = 0.78;
+            // 3D directional light vector following mouse + overhead key light
+            const ldx = clamp((targetX - x) / 320, -0.88, 0.88);
+            const ldy = clamp((targetY - y) / 320 - 0.30, -0.88, 0.88);
+            const ldz = 0.72;
             const lLen = Math.sqrt(ldx * ldx + ldy * ldy + ldz * ldz);
             const lx = ldx / lLen, ly = ldy / lLen, lz = ldz / lLen;
 
             // Diffuse shading
             const diff = clamp(nx * lx + ny * ly + nz * lz, 0, 1);
 
-            // Blinn-Phong specular highlight on metallic helmet & horn slopes
+            // Blinn-Phong specular highlight on protruding metallic armor & horn ridges
             const hx = lx, hy = ly, hz = lz + 1;
             const hLen = Math.sqrt(hx * hx + hy * hy + hz * hz);
             const ndoth = clamp((nx * hx + ny * hy + nz * hz) / hLen, 0, 1);
-            const spec = Math.pow(ndoth, 10);
+            const spec = Math.pow(ndoth, 9);
 
-            // Smooth bas-relief shading: rich shadow depth on away-facing slopes, hot phosphor on ridges
-            const reliefB = clamp(0.14 + diff * 0.62 + spec * 0.56 + hC * 0.22, 0.12, 1.0);
-            const blend = clamp(hC * 4.5, 0, 1) * faceE;
+            // Rim/Fresnel edge highlight so protruding contours catch light dramatically
+            const rim = Math.pow(1 - nz, 1.8) * 0.42;
+
+            // High-contrast 3D protrusion luminance: deep troughs, blazing foreground peaks
+            const reliefB = clamp(0.08 + diff * 0.58 + spec * 0.68 + rim + hC * 0.28, 0.08, 1.0);
+            const blend = clamp(hC * 3.8, 0, 1) * faceE;
             b = wallB * (1 - blend) + reliefB * (0.86 + 0.14 * this.jitter[i]) * blend;
           }
 
@@ -5685,11 +5737,12 @@ class IntroController {
             }
           }
 
-          ctx.fillStyle = this.inkPalette[level(clamp(b, 0.10, 1))];
+          ctx.fillStyle = this.inkPalette[level(clamp(b, 0.06, 1))];
           ctx.fillText(glyph, wx, wy);
         }
       }
     }
+    ctx.font = this.font;
 
     // Lush CRT Phosphor Bloom Pass (gives bright 3D ridges warm glowing halation like shvgvn.com)
     if (this.bloomCanvas && this.bloomCtx && !this.reduced) {
