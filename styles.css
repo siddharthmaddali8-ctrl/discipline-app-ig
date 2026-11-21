@@ -4159,11 +4159,9 @@ body.hub-mode .gh-subnav {
 .hub-header {
   margin-bottom: 28px;
   max-width: 780px;
-  padding: 18px 24px;
-  background: rgba(0, 0, 0, 0.78);
-  backdrop-filter: blur(6px);
-  border: 1px solid rgba(57, 211, 83, 0.24);
-  border-radius: 8px;
+  padding: 0;
+  background: transparent;
+  border: none;
 }
 
 .hub-title {
@@ -4174,6 +4172,7 @@ body.hub-mode .gh-subnav {
   letter-spacing: -0.03em;
   line-height: 1.02;
   color: #ffffff;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.98), 0 0 32px rgba(0, 0, 0, 0.95);
 }
 
 .hub-subtitle {
@@ -4181,8 +4180,9 @@ body.hub-mode .gh-subnav {
   font-family: var(--font-mono);
   font-size: clamp(0.88rem, 1.3vw, 1.02rem);
   line-height: 1.55;
-  color: #9ea7b3;
+  color: #d0d7de;
   letter-spacing: 0.01em;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.98), 0 0 22px rgba(0, 0, 0, 0.95);
 }
 
 /* Tight, sculpted 3x2 asymmetric constellation grid — zero dead black voids */
@@ -4260,23 +4260,22 @@ body.hub-mode .gh-subnav {
 
 .breach-portal-meta {
   margin-top: -12px;
-  padding: 14px 18px;
+  padding: 6px 8px;
   max-width: 336px;
   width: 100%;
-  background: rgba(0, 0, 0, 0.82);
-  backdrop-filter: blur(6px);
-  border: 1px solid rgba(57, 211, 83, 0.22);
-  border-radius: 8px;
+  background: transparent;
+  border: none;
 }
 
 .breach-portal-index {
   display: inline-block;
   font-family: var(--font-mono);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: 0.14em;
-  color: #39d353;
+  color: #56f06e;
   margin-bottom: 6px;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 1), 0 0 18px rgba(0, 0, 0, 0.96);
 }
 
 .breach-portal-title {
@@ -4287,6 +4286,7 @@ body.hub-mode .gh-subnav {
   letter-spacing: -0.02em;
   line-height: 1.1;
   color: #ffffff;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 1), 0 0 26px rgba(0, 0, 0, 0.98);
 }
 
 .breach-portal-desc {
@@ -4294,7 +4294,8 @@ body.hub-mode .gh-subnav {
   font-family: var(--font-mono);
   font-size: 13px;
   line-height: 1.55;
-  color: #8b949e;
+  color: #d0d7de;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 1), 0 0 20px rgba(0, 0, 0, 0.98);
 }
 
 .breach-portal-link {
@@ -4306,11 +4307,12 @@ body.hub-mode .gh-subnav {
   background: transparent;
   font-family: var(--font-mono);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #39d353;
+  color: #56f06e;
   cursor: pointer;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 1), 0 0 18px rgba(0, 0, 0, 0.98);
   transition: color 0.18s ease, transform 0.18s ease;
 }
 
