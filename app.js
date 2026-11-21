@@ -13,6 +13,7 @@ import { EmergencyController } from './emergency.js';
 import { PhysiqueController } from './physique.js';
 import { RanksController } from './ranks.js';
 import { IntroController } from './intro.js';
+import { HubController } from './hub.js';
 
 class ApexTrackerApp {
   constructor() {
@@ -155,6 +156,7 @@ class ApexTrackerApp {
     this.controllers.physique = new PhysiqueController(this);
     this.controllers.ranks = new RanksController(this);
     this.controllers.intro = new IntroController(this);
+    this.controllers.hub = new HubController(this);
 
     // Nav buttons
     const navButtons = document.querySelectorAll('[data-nav-target]');
@@ -167,27 +169,30 @@ class ApexTrackerApp {
 
     // Intro ENTER button is wired inside IntroController (glyph demon + CRT exit).
 
+    const validViews = ['intro', 'hub', 'dashboard', 'workout', 'notewall', 'analytics', 'nutrition', 'physique', 'ranks'];
+
     // Check URL hash if present
     const hash = window.location.hash.replace('#', '');
-    if (['intro', 'dashboard', 'workout', 'notewall', 'analytics', 'nutrition', 'physique', 'ranks'].includes(hash)) {
+    if (validViews.includes(hash)) {
       this.navigateTo(hash);
     } else {
       this.navigateTo('intro');
     }
 
     window.addEventListener('popstate', () => {
-      const currentHash = window.location.hash.replace('#', '') || 'dashboard';
-      if (['intro', 'dashboard', 'workout', 'notewall', 'analytics', 'nutrition', 'physique', 'ranks'].includes(currentHash)) {
+      const currentHash = window.location.hash.replace('#', '') || 'hub';
+      if (validViews.includes(currentHash)) {
         this.navigateTo(currentHash, false);
       }
     });
   }
 
   navigateTo(viewName, pushState = true) {
-    if (!['intro', 'dashboard', 'workout', 'notewall', 'analytics', 'nutrition', 'physique', 'ranks'].includes(viewName)) return;
+    if (!['intro', 'hub', 'dashboard', 'workout', 'notewall', 'analytics', 'nutrition', 'physique', 'ranks'].includes(viewName)) return;
 
-    // Leaving the intro: halt the glyph-demon render loop.
+    // Leaving the intro or hub: halt their canvas render loops.
     if (viewName !== 'intro') this.controllers.intro?.stop();
+    if (viewName !== 'hub') this.controllers.hub?.stop();
 
     this.currentView = viewName;
     this.playAudio('nav');

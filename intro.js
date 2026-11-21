@@ -272,8 +272,8 @@ export class IntroController {
     const go = () => {
       this.exiting = false;
       this.stop();
-      this.app.navigateTo('dashboard');
-      this.app.showToast('Welcome to Mutthi Police HQ. Protocol active.', 'success');
+      this.app.navigateTo('hub');
+      this.app.showToast('Through the breach — select a protocol portal.', 'success');
     };
 
     if (this.reduced || !this.running) {
