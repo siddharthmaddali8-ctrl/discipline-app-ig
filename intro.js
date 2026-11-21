@@ -40,11 +40,11 @@ const randGlyph = () => randInt(GLYPHS.length);
 
 function buildPalette(base, hot, isRed = false) {
   const out = [];
-  const shadow = isRed ? [95, 10, 8] : [14, 64, 26];
+  const shadow = isRed ? [95, 10, 8] : [12, 54, 22];
   for (let i = 0; i < LEVELS; i++) {
     const b = i / (LEVELS - 1);
-    const mid = clamp(b / 0.65, 0, 1);
-    const heat = clamp((b - 0.68) / 0.32, 0, 1);
+    const mid = clamp(b / 0.72, 0, 1);
+    const heat = clamp((b - 0.82) / 0.18, 0, 1);
     const r0 = shadow[0] + (base[0] - shadow[0]) * mid;
     const g0 = shadow[1] + (base[1] - shadow[1]) * mid;
     const b0 = shadow[2] + (base[2] - shadow[2]) * mid;
@@ -52,7 +52,7 @@ function buildPalette(base, hot, isRed = false) {
     const g = Math.round(g0 + (hot[1] - g0) * heat);
     const bl = Math.round(b0 + (hot[2] - b0) * heat);
     // Floor alpha so there are ZERO dead black holes — seamless glowing wall
-    const alpha = isRed ? (0.35 + 0.65 * b) : (0.28 + 0.72 * b);
+    const alpha = isRed ? (0.35 + 0.65 * b) : (0.26 + 0.70 * b);
     out.push(`rgba(${r},${g},${bl},${alpha.toFixed(3)})`);
   }
   return out;
@@ -129,8 +129,8 @@ export class IntroController {
       const rect = this.stage ? this.stage.getBoundingClientRect() : { left: 0, top: 0 };
       this.pointer = { x: clientX - rect.left, y: clientY - rect.top };
       const W = this.W || window.innerWidth, H = this.H || window.innerHeight;
-      this.targetYaw = clamp(((this.pointer.x - W * 0.5) / (W * 0.5)) * 0.45, -0.45, 0.45);
-      this.targetPitch = clamp(((this.pointer.y - H * 0.5) / (H * 0.5)) * 0.35, -0.35, 0.35);
+      this.targetYaw = clamp(((this.pointer.x - W * 0.5) / (W * 0.5)) * 0.25, -0.25, 0.25);
+      this.targetPitch = clamp(((this.pointer.y - H * 0.5) / (H * 0.5)) * 0.20, -0.20, 0.20);
     };
 
     window.addEventListener('pointermove', (e) => {
@@ -576,54 +576,66 @@ export class IntroController {
     offCtx.fillStyle = 'rgba(248, 248, 248, 1)';
     offCtx.fill();
 
-    // Snarling Menpo Mouth Cavity (soft recessed depth)
-    const mTopL = P(-0.19, 0.22, 0.22);
-    const mTopM = P(0, 0.20, 0.26);
-    const mTopR = P(0.19, 0.22, 0.22);
-    const mBotL = P(-0.17, 0.36, 0.18);
-    const mBotM = P(0, 0.40, 0.22);
-    const mBotR = P(0.17, 0.36, 0.18);
+    // Armored Menpo Jaw Frame (rigid upper lip + lower jaw rim locked to z=0.25 so mouth holds structure at every yaw angle)
+    const jawFrame = [
+      P(-0.23, 0.17, 0.25), P(0, 0.15, 0.27), P(0.23, 0.17, 0.25),
+      P(0.22, 0.39, 0.24), P(0, 0.44, 0.26), P(-0.22, 0.39, 0.24)
+    ];
+    offCtx.beginPath();
+    jawFrame.forEach((pt, i) => i === 0 ? offCtx.moveTo(pt.x, pt.y) : offCtx.lineTo(pt.x, pt.y));
+    offCtx.closePath();
+    offCtx.fillStyle = 'rgba(185, 185, 185, 0.96)';
+    offCtx.fill();
 
+    // Snarling Menpo Mouth Cavity (coplanar z=0.25–0.26 so cavity and tusks move as one rigid unit)
+    const mTopL = P(-0.18, 0.21, 0.25);
+    const mTopM = P(0, 0.19, 0.27);
+    const mTopR = P(0.18, 0.21, 0.25);
+    const mBotL = P(-0.16, 0.35, 0.25);
+    const mBotM = P(0, 0.38, 0.27);
+    const mBotR = P(0.16, 0.35, 0.25);
+
+    offCtx.filter = 'blur(1.2px)';
     offCtx.beginPath();
     offCtx.moveTo(mTopL.x, mTopL.y);
     offCtx.quadraticCurveTo(mTopM.x, mTopM.y, mTopR.x, mTopR.y);
     offCtx.lineTo(mBotR.x, mBotR.y);
     offCtx.quadraticCurveTo(mBotM.x, mBotM.y, mBotL.x, mBotL.y);
     offCtx.closePath();
-    offCtx.fillStyle = 'rgba(32, 32, 32, 0.92)';
+    offCtx.fillStyle = 'rgba(26, 26, 26, 0.96)';
     offCtx.fill();
 
-    // Sharp Upper Fangs & Lower Tusks (protruding white height)
-    offCtx.filter = 'blur(1.5px)';
+    // Sharp Upper Fangs & Lower Tusks (locked to z=0.26–0.27 so they never shear outside the mouth)
+    offCtx.filter = 'blur(0.8px)';
     for (const side of [-1, 1]) {
-      const fBase = P(0.12 * side, 0.21, 0.24);
-      const fTip = P(0.11 * side, 0.31, 0.26);
+      const fBase = P(0.11 * side, 0.21, 0.26);
+      const fTip = P(0.105 * side, 0.30, 0.27);
       offCtx.beginPath();
-      offCtx.moveTo(fBase.x - 3.5 * side, fBase.y);
-      offCtx.lineTo(fBase.x + 3.5 * side, fBase.y);
+      offCtx.moveTo(fBase.x - 4.2 * side, fBase.y);
+      offCtx.lineTo(fBase.x + 4.2 * side, fBase.y);
       offCtx.lineTo(fTip.x, fTip.y);
       offCtx.closePath();
-      offCtx.fillStyle = 'rgba(255, 255, 255, 1)';
+      offCtx.fillStyle = 'rgba(230, 230, 230, 1)';
       offCtx.fill();
 
-      const tBase = P(0.16 * side, 0.38, 0.20);
-      const tTip = P(0.15 * side, 0.24, 0.28);
+      const tBase = P(0.145 * side, 0.36, 0.26);
+      const tTip = P(0.14 * side, 0.24, 0.27);
       offCtx.beginPath();
-      offCtx.moveTo(tBase.x - 4.5 * side, tBase.y);
-      offCtx.lineTo(tBase.x + 4.5 * side, tBase.y);
+      offCtx.moveTo(tBase.x - 5.0 * side, tBase.y);
+      offCtx.lineTo(tBase.x + 5.0 * side, tBase.y);
       offCtx.lineTo(tTip.x, tTip.y);
       offCtx.closePath();
-      offCtx.fillStyle = 'rgba(255, 255, 255, 1)';
+      offCtx.fillStyle = 'rgba(240, 240, 240, 1)';
       offCtx.fill();
 
-      const tBase2 = P(0.06 * side, 0.39, 0.22);
-      const tTip2 = P(0.055 * side, 0.30, 0.26);
+      const tBase2 = P(0.055 * side, 0.37, 0.26);
+      const tTip2 = P(0.05 * side, 0.29, 0.27);
       offCtx.beginPath();
-      offCtx.moveTo(tBase2.x - 2.5 * side, tBase2.y);
-      offCtx.lineTo(tBase2.x + 2.5 * side, tBase2.y);
+      offCtx.moveTo(tBase2.x - 3.0 * side, tBase2.y);
+      offCtx.lineTo(tBase2.x + 3.0 * side, tBase2.y);
       offCtx.lineTo(tTip2.x, tTip2.y);
       offCtx.closePath();
-      offCtx.fillStyle = 'rgba(235, 235, 235, 0.95)';
+      offCtx.fillStyle = 'rgba(220, 220, 220, 0.95)';
       offCtx.fill();
     }
 
@@ -727,8 +739,8 @@ export class IntroController {
 
     // Natural lifelike sway when mouse idle; direct tracking when pointer active
     if (this.pointer) {
-      this.targetYaw = clamp(((this.pointer.x - W * 0.5) / (W * 0.5)) * 0.45, -0.45, 0.45);
-      this.targetPitch = clamp(((this.pointer.y - H * 0.5) / (H * 0.5)) * 0.35, -0.35, 0.35);
+      this.targetYaw = clamp(((this.pointer.x - W * 0.5) / (W * 0.5)) * 0.25, -0.25, 0.25);
+      this.targetPitch = clamp(((this.pointer.y - H * 0.5) / (H * 0.5)) * 0.20, -0.20, 0.20);
     } else {
       this.targetYaw = Math.sin(t * 0.0012) * 0.14;
       this.targetPitch = Math.cos(t * 0.0016) * 0.07;
@@ -799,15 +811,15 @@ export class IntroController {
           nz = 1 / nLen;
         }
 
-        // True 3D Perspective Camera Bulge + Depth Parallax (protruding ridges physically pop out of the screen!)
+        // True 3D Perspective Camera Bulge + controlled parallax (pops out without shearing the mouth/fangs!)
         const lift = hC * faceE;
-        const persp = 1 / (1 - lift * 0.24);
-        const wx = maskCenterX + (x - maskCenterX) * persp + nx * lift * 18 + this.yaw * lift * 44;
-        const wy = maskCenterY + (y - maskCenterY) * persp + ny * lift * 14 + this.pitch * lift * 36 - lift * 7;
+        const persp = 1 / (1 - lift * 0.20);
+        const wx = maskCenterX + (x - maskCenterX) * persp + nx * lift * 7 + this.yaw * lift * 14;
+        const wy = maskCenterY + (y - maskCenterY) * persp + ny * lift * 5 + this.pitch * lift * 12 - lift * 5;
 
         // Perspective font scaling: glyphs physically grow larger & bolder as they bulge toward the viewer
         const fontIdx = this.fonts
-          ? clamp(Math.round(1 + lift * 4.2), 0, this.fonts.length - 1)
+          ? clamp(Math.round(1 + lift * 3.8), 0, this.fonts.length - 1)
           : 0;
         if (this.fonts && fontIdx !== lastFontIdx) {
           ctx.font = this.fonts[fontIdx];
@@ -816,19 +828,19 @@ export class IntroController {
 
         if (redB > 0.22 && faceE > 0.1) {
           // Piercing glowing crimson demonic eyes & snarl
-          const redVal = level(clamp(redB * faceE * (0.86 + 0.14 * Math.sin(t * 0.005)), 0.40, 1));
+          const redVal = level(clamp(redB * faceE * (0.82 + 0.14 * Math.sin(t * 0.005)), 0.38, 0.94));
           ctx.fillStyle = this.redPalette[redVal];
           ctx.fillText(glyph, wx, wy);
         } else {
           // Continuous seamless glowing phosphor wall base (ZERO dead black spots)
-          let wallB = (0.34 + 0.07 * Math.sin(r * 0.18 + t * 0.001)) * this.jitter[i];
+          let wallB = (0.30 + 0.06 * Math.sin(r * 0.18 + t * 0.001)) * this.jitter[i];
 
           // Soft 3D cast drop shadow on the wall behind the protruding Samurai mask
           if (faceE > 0.1 && hC < 0.22) {
             const occH = sampleH(px + shadowOffX, py + shadowOffY);
             if (occH > 0.28) {
               const shadowStrength = clamp((occH - 0.28) / 0.55, 0, 1) * faceE;
-              wallB *= (1 - shadowStrength * 0.62);
+              wallB *= (1 - shadowStrength * 0.58);
             }
           }
 
@@ -836,48 +848,48 @@ export class IntroController {
 
           if (faceE > 0 && hC > 0.01) {
             // 3D directional light vector following mouse + overhead key light
-            const ldx = clamp((targetX - x) / 320, -0.88, 0.88);
-            const ldy = clamp((targetY - y) / 320 - 0.30, -0.88, 0.88);
-            const ldz = 0.72;
+            const ldx = clamp((targetX - x) / 340, -0.85, 0.85);
+            const ldy = clamp((targetY - y) / 340 - 0.28, -0.85, 0.85);
+            const ldz = 0.76;
             const lLen = Math.sqrt(ldx * ldx + ldy * ldy + ldz * ldz);
             const lx = ldx / lLen, ly = ldy / lLen, lz = ldz / lLen;
 
             // Diffuse shading
             const diff = clamp(nx * lx + ny * ly + nz * lz, 0, 1);
 
-            // Blinn-Phong specular highlight on protruding metallic armor & horn ridges
+            // Controlled Blinn-Phong specular highlight (rich phosphor green, never blown-out white)
             const hx = lx, hy = ly, hz = lz + 1;
             const hLen = Math.sqrt(hx * hx + hy * hy + hz * hz);
             const ndoth = clamp((nx * hx + ny * hy + nz * hz) / hLen, 0, 1);
-            const spec = Math.pow(ndoth, 9);
+            const spec = Math.pow(ndoth, 12);
 
-            // Rim/Fresnel edge highlight so protruding contours catch light dramatically
-            const rim = Math.pow(1 - nz, 1.8) * 0.42;
+            // Subtle Fresnel rim highlight so protruding contours catch light cleanly
+            const rim = Math.pow(1 - nz, 2.0) * 0.28;
 
-            // High-contrast 3D protrusion luminance: deep troughs, blazing foreground peaks
-            const reliefB = clamp(0.08 + diff * 0.58 + spec * 0.68 + rim + hC * 0.28, 0.08, 1.0);
+            // Balanced 3D protrusion luminance: dimmed & rich phosphor green with crisp ridge accents
+            const reliefB = clamp(0.08 + diff * 0.42 + spec * 0.34 + rim + hC * 0.16, 0.08, 0.88);
             const blend = clamp(hC * 3.8, 0, 1) * faceE;
-            b = wallB * (1 - blend) + reliefB * (0.86 + 0.14 * this.jitter[i]) * blend;
+            b = wallB * (1 - blend) + reliefB * (0.88 + 0.12 * this.jitter[i]) * blend;
           }
 
           // Dynamic mouse point light reflection across both wall & helmet
-          if (mDist < 260 && faceE > 0.15) {
-            const lightGleam = (1 - mDist / 260) * 0.36;
-            b = Math.min(1, b + lightGleam);
-            if (Math.random() < lightGleam * 0.22) {
+          if (mDist < 240 && faceE > 0.15) {
+            const lightGleam = (1 - mDist / 240) * 0.24;
+            b = Math.min(0.92, b + lightGleam);
+            if (Math.random() < lightGleam * 0.20) {
               this.chars[i] = randGlyph();
               glyph = GLYPHS[this.chars[i]];
             }
           }
 
-          ctx.fillStyle = this.inkPalette[level(clamp(b, 0.06, 1))];
+          ctx.fillStyle = this.inkPalette[level(clamp(b, 0.06, 0.94))];
           ctx.fillText(glyph, wx, wy);
         }
       }
     }
     ctx.font = this.font;
 
-    // Lush CRT Phosphor Bloom Pass (gives bright 3D ridges warm glowing halation like shvgvn.com)
+    // Controlled CRT Phosphor Bloom Pass (lush glow without washing out detail)
     if (this.bloomCanvas && this.bloomCtx && !this.reduced) {
       const bw = this.bloomCanvas.width;
       const bh = this.bloomCanvas.height;
@@ -888,7 +900,7 @@ export class IntroController {
 
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
-      ctx.globalAlpha = 0.42;
+      ctx.globalAlpha = 0.26;
       ctx.drawImage(this.bloomCanvas, 0, 0, W, H);
       ctx.restore();
     }
