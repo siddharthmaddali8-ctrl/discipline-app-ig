@@ -31,7 +31,7 @@
     <header class="gh-header">
       <div class="gh-header-inner">
         <!-- Brand Logo: Gully Labs Inspired Bilingual Identity -->
-        <a href="#dashboard" class="gh-brand-link" data-nav-target="dashboard" aria-label="Mutthi Police Home">
+        <a href="#hub" class="gh-brand-link" data-nav-target="hub" aria-label="Mutthi Police Breach Hub">
           <div class="gully-badge-icon">
             <!-- Gully Labs inspired geometric fist ('मुट्ठी') + police badge crest -->
             <svg viewBox="0 0 32 32" width="24" height="24" style="width:24px;height:24px;max-width:24px;max-height:24px;display:block;" fill="none">
@@ -99,6 +99,14 @@
           </svg>
           <span>Welcome // Intro</span>
           <span class="Counter">👋</span>
+        </button>
+
+        <button type="button" class="gh-tab-btn" data-nav-target="hub" aria-label="Through the Breach Command Hub">
+          <svg viewBox="0 0 16 16" fill="currentColor">
+            <path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1ZM2.5 8a5.5 5.5 0 1 1 11 0 5.5 5.5 0 0 1-11 0ZM8 4.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7ZM6 8a2 2 0 1 1 4 0 2 2 0 0 1-4 0Z"></path>
+          </svg>
+          <span>Breach Hub</span>
+          <span class="Counter">6</span>
         </button>
 
         <button type="button" class="gh-tab-btn" data-nav-target="dashboard">
@@ -246,6 +254,25 @@
             </div>
           </div>
         </div>
+      </section>
+
+      <!-- VIEW: THROUGH THE BREACH — 6 PORTALS COMMAND HUB -->
+      <section id="view-hub" class="app-view" aria-labelledby="hub-title">
+        <canvas id="hub-void-canvas" class="hub-void-canvas" aria-hidden="true"></canvas>
+        <div class="hub-shell">
+          <header class="hub-header">
+            <h1 id="hub-title" class="hub-title">Through the breach</h1>
+            <p class="hub-subtitle">Every protocol is a breach in the wall of code. Click it and fall right in.</p>
+          </header>
+
+          <div id="hub-portals-grid" class="hub-portals-grid" aria-label="Module Portals">
+            <!-- Populated dynamically by HubController -->
+          </div>
+        </div>
+
+        <button type="button" id="btn-hub-scroll-top" class="hub-scroll-top" aria-label="Scroll back to top" title="Back to top">
+          &#8593;
+        </button>
       </section>
 
       <section id="view-dashboard" class="app-view" aria-labelledby="dashboard-title">
