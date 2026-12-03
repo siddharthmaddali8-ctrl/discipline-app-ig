@@ -408,49 +408,107 @@ export class IntroController {
     // Smooth sculpted bevel blur so 3D surface normals slope organically out of the code wall
     offCtx.filter = 'blur(4.5px)';
 
-    // 0. BROAD CONVEX 3D BULGE BASE (makes the entire Samurai head swell forward out of the wall!)
-    const bulgeCenter = P(0, -0.08, 0.25);
-    const bulgeR = scaleVal * 0.62;
+    // 0. BROAD CONVEX 3D BULGE BASE (makes the entire Shogun warlord head swell forward out of the wall!)
+    const bulgeCenter = P(0, 0.02, 0.25);
+    const bulgeR = scaleVal * 0.68;
     const bulgeGrad = offCtx.createRadialGradient(
       bulgeCenter.x, bulgeCenter.y, bulgeR * 0.08,
       bulgeCenter.x, bulgeCenter.y, bulgeR
     );
-    bulgeGrad.addColorStop(0, 'rgba(155, 155, 155, 1)');
-    bulgeGrad.addColorStop(0.52, 'rgba(95, 95, 95, 0.92)');
-    bulgeGrad.addColorStop(0.82, 'rgba(32, 32, 32, 0.55)');
+    bulgeGrad.addColorStop(0, 'rgba(150, 150, 150, 1)');
+    bulgeGrad.addColorStop(0.54, 'rgba(92, 92, 92, 0.90)');
+    bulgeGrad.addColorStop(0.84, 'rgba(30, 30, 30, 0.50)');
     bulgeGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
     offCtx.fillStyle = bulgeGrad;
     offCtx.beginPath();
     offCtx.arc(bulgeCenter.x, bulgeCenter.y, bulgeR, 0, Math.PI * 2);
     offCtx.fill();
 
-    offCtx.filter = 'blur(3.2px)';
+    offCtx.filter = 'blur(3.0px)';
 
-    // 1. SAMURAI KABUTO DOME (Hachi - Armored Helmet Bowl)
-    const domeCenter = P(0, -0.30, 0.20);
+    // 1. O-SODE (Heavy Armored Shogun Shoulder Pauldrons anchoring the warlord silhouette)
+    for (const side of [-1, 1]) {
+      const sode = [
+        P(0.20 * side, 0.46, 0.16),
+        P(0.56 * side, 0.44, 0.14),
+        P(0.74 * side, 0.66, 0.12),
+        P(0.32 * side, 0.72, 0.15)
+      ];
+      offCtx.beginPath();
+      sode.forEach((pt, i) => i === 0 ? offCtx.moveTo(pt.x, pt.y) : offCtx.lineTo(pt.x, pt.y));
+      offCtx.closePath();
+      offCtx.fillStyle = 'rgba(145, 145, 145, 0.92)';
+      offCtx.fill();
+
+      // Lamellar armor ridges across shoulders
+      [0.52, 0.60].forEach((sy) => {
+        const a = P(0.28 * side, sy, 0.16);
+        const b = P(0.66 * side, sy + 0.03, 0.13);
+        offCtx.beginPath();
+        offCtx.moveTo(a.x, a.y);
+        offCtx.lineTo(b.x, b.y);
+        offCtx.strokeStyle = 'rgba(215, 215, 215, 0.85)';
+        offCtx.lineWidth = 2.6;
+        offCtx.stroke();
+      });
+    }
+
+    // 2. SHIKORO (Iconic Wide Tiered Flared Kabuto Neck Guards — Signature Shadow Fight 2 Shogun Silhouette!)
+    for (const side of [-1, 1]) {
+      const tiers = [
+        { yTop: -0.08, yBot: 0.06, xIn: 0.28, xOut: 0.46, z: 0.19, val: 175 },
+        { yTop: 0.05,  yBot: 0.20, xIn: 0.27, xOut: 0.54, z: 0.18, val: 185 },
+        { yTop: 0.19,  yBot: 0.34, xIn: 0.25, xOut: 0.61, z: 0.17, val: 195 },
+        { yTop: 0.33,  yBot: 0.45, xIn: 0.22, xOut: 0.66, z: 0.16, val: 170 },
+      ];
+      tiers.forEach((tr) => {
+        const pts = [
+          P(tr.xIn * side, tr.yTop, tr.z + 0.03),
+          P(tr.xOut * side, tr.yTop + 0.04, tr.z),
+          P((tr.xOut + 0.04) * side, tr.yBot, tr.z - 0.01),
+          P(tr.xIn * side, tr.yBot - 0.02, tr.z + 0.02),
+        ];
+        offCtx.beginPath();
+        pts.forEach((pt, i) => i === 0 ? offCtx.moveTo(pt.x, pt.y) : offCtx.lineTo(pt.x, pt.y));
+        offCtx.closePath();
+        offCtx.fillStyle = `rgba(${tr.val}, ${tr.val}, ${tr.val}, 0.96)`;
+        offCtx.fill();
+
+        // Crisp bevel ridge along bottom edge of each Shikoro plate
+        offCtx.beginPath();
+        offCtx.moveTo(pts[3].x, pts[3].y);
+        offCtx.lineTo(pts[2].x, pts[2].y);
+        offCtx.strokeStyle = 'rgba(235, 235, 235, 0.78)';
+        offCtx.lineWidth = 2.0;
+        offCtx.stroke();
+      });
+    }
+
+    // 3. SHOGUN KABUTO DOME (Hachi - Broad Rounded Armored Helmet Bowl)
+    const domeCenter = P(0, -0.32, 0.22);
     const domeGrad = offCtx.createRadialGradient(
-      domeCenter.x, domeCenter.y - 6, 4,
-      domeCenter.x, domeCenter.y, scaleVal * 0.46
+      domeCenter.x, domeCenter.y - 6, 5,
+      domeCenter.x, domeCenter.y, scaleVal * 0.44
     );
-    domeGrad.addColorStop(0, 'rgba(215, 215, 215, 1)');
-    domeGrad.addColorStop(0.55, 'rgba(150, 150, 150, 1)');
-    domeGrad.addColorStop(0.88, 'rgba(75, 75, 75, 1)');
-    domeGrad.addColorStop(1, 'rgba(18, 18, 18, 1)');
+    domeGrad.addColorStop(0, 'rgba(220, 220, 220, 1)');
+    domeGrad.addColorStop(0.55, 'rgba(155, 155, 155, 1)');
+    domeGrad.addColorStop(0.88, 'rgba(80, 80, 80, 1)');
+    domeGrad.addColorStop(1, 'rgba(20, 20, 20, 1)');
     offCtx.fillStyle = domeGrad;
     offCtx.beginPath();
     const domePts = [
-      P(0, -0.52, 0.22), P(0.18, -0.48, 0.24), P(0.32, -0.32, 0.20), P(0.34, -0.15, 0.22),
-      P(0.22, -0.12, 0.28), P(0, -0.10, 0.32), P(-0.22, -0.12, 0.28),
-      P(-0.34, -0.15, 0.22), P(-0.32, -0.32, 0.20), P(-0.18, -0.48, 0.24)
+      P(0, -0.54, 0.24), P(0.20, -0.50, 0.24), P(0.35, -0.34, 0.22), P(0.38, -0.14, 0.23),
+      P(0.24, -0.10, 0.28), P(0, -0.07, 0.34), P(-0.24, -0.10, 0.28),
+      P(-0.38, -0.14, 0.23), P(-0.35, -0.34, 0.22), P(-0.20, -0.50, 0.24)
     ];
     domePts.forEach((pt, i) => i === 0 ? offCtx.moveTo(pt.x, pt.y) : offCtx.lineTo(pt.x, pt.y));
     offCtx.closePath();
     offCtx.fill();
 
-    // Helmet vertical rib plates (Suji-Bachi Kabuto) — raised 3D ridges
-    [-0.15, -0.07, 0, 0.07, 0.15].forEach(rx => {
-      const p1 = P(rx, -0.50, 0.22);
-      const p2 = P(rx * 1.3, -0.12, 0.28);
+    // Suji-Bachi Helmet Ribs
+    [-0.18, -0.09, 0, 0.09, 0.18].forEach(rx => {
+      const p1 = P(rx * 0.85, -0.52, 0.24);
+      const p2 = P(rx * 1.35, -0.13, 0.28);
       offCtx.beginPath();
       offCtx.moveTo(p1.x, p1.y);
       offCtx.lineTo(p2.x, p2.y);
@@ -459,143 +517,160 @@ export class IntroController {
       offCtx.stroke();
     });
 
-    // 2. KABUTO BROW VISOR (Mabisashi - Front Helmet Visor Plate)
+    // 4. FUKIKAESHI (Turned-Back Armored Ear/Temple Wings)
+    for (const side of [-1, 1]) {
+      const wingPts = [
+        P(0.30 * side, -0.22, 0.26), P(0.49 * side, -0.24, 0.22),
+        P(0.51 * side, -0.04, 0.20), P(0.33 * side, -0.02, 0.26)
+      ];
+      offCtx.beginPath();
+      wingPts.forEach((pt, i) => i === 0 ? offCtx.moveTo(pt.x, pt.y) : offCtx.lineTo(pt.x, pt.y));
+      offCtx.closePath();
+      offCtx.fillStyle = 'rgba(205, 205, 205, 1)';
+      offCtx.fill();
+    }
+
+    // 5. SHARP V-ANGLED BROW VISOR (Mabisashi — Furious Shogun Chevron Over the Eyes!)
     offCtx.beginPath();
     const visorPts = [
-      P(-0.28, -0.16, 0.28), P(-0.12, -0.18, 0.35), P(0, -0.18, 0.38),
-      P(0.12, -0.18, 0.35), P(0.28, -0.16, 0.28),
-      P(0.26, -0.10, 0.32), P(0, -0.09, 0.38), P(-0.26, -0.10, 0.32)
+      P(-0.34, -0.19, 0.28), P(-0.16, -0.16, 0.34), P(0, -0.11, 0.40),
+      P(0.16, -0.16, 0.34), P(0.34, -0.19, 0.28),
+      P(0.32, -0.12, 0.31), P(0.15, -0.09, 0.36), P(0, -0.04, 0.42),
+      P(-0.15, -0.09, 0.36), P(-0.32, -0.12, 0.31)
     ];
     visorPts.forEach((pt, i) => i === 0 ? offCtx.moveTo(pt.x, pt.y) : offCtx.lineTo(pt.x, pt.y));
     offCtx.closePath();
-    offCtx.fillStyle = 'rgba(240, 240, 240, 1)';
+    offCtx.fillStyle = 'rgba(248, 248, 248, 1)';
     offCtx.fill();
 
-    // 3. SAMURAI CREST (Maedate & Kuwagata Stag Horns)
-    const emblemCenter = P(0, -0.25, 0.40);
+    // 6. SHADOW FIGHT 2 SHOGUN CREST: Wide Sweeping Crescent Horns + Central Spearhead Fin + Sun Emblem!
+    // Tall Central Spearhead Crest Fin (rising between the two crescent horns)
+    const finPts = [
+      P(0, -0.82, 0.44),
+      P(0.055, -0.56, 0.41),
+      P(0.032, -0.25, 0.39),
+      P(-0.032, -0.25, 0.39),
+      P(-0.055, -0.56, 0.41)
+    ];
     offCtx.beginPath();
-    offCtx.arc(emblemCenter.x, emblemCenter.y, 10 * emblemCenter.k, 0, Math.PI * 2);
+    finPts.forEach((pt, i) => i === 0 ? offCtx.moveTo(pt.x, pt.y) : offCtx.lineTo(pt.x, pt.y));
+    offCtx.closePath();
+    offCtx.fillStyle = 'rgba(245, 245, 245, 1)';
+    offCtx.fill();
+
+    // Bold Circular Warlord Sun Emblem (Maedate)
+    const emblemCenter = P(0, -0.24, 0.42);
+    offCtx.beginPath();
+    offCtx.arc(emblemCenter.x, emblemCenter.y, 11 * emblemCenter.k, 0, Math.PI * 2);
     offCtx.fillStyle = 'rgba(255, 255, 255, 1)';
     offCtx.fill();
 
-    // Kuwagata Horns (Wide sweeping curved blades rising from the center emblem)
+    // Wide Sweeping Bull-Crescent Kuwagata Horns (Sweeping WIDE outward, then curving sharply up & in!)
     for (const side of [-1, 1]) {
       const kuwagata = [
-        [0.03 * side, -0.26, 0.38, 0.044],
-        [0.12 * side, -0.38, 0.40, 0.060],
-        [0.24 * side, -0.55, 0.42, 0.070],
-        [0.36 * side, -0.72, 0.45, 0.062],
-        [0.42 * side, -0.88, 0.46, 0.046],
-        [0.38 * side, -0.98, 0.48, 0.025],
-        [0.26 * side, -1.04, 0.48, 0.010]
+        [0.05 * side, -0.24, 0.40, 0.048],
+        [0.20 * side, -0.30, 0.41, 0.064],
+        [0.39 * side, -0.40, 0.42, 0.072],
+        [0.54 * side, -0.55, 0.44, 0.064],
+        [0.60 * side, -0.72, 0.45, 0.048],
+        [0.54 * side, -0.86, 0.46, 0.028],
+        [0.40 * side, -0.94, 0.47, 0.011] // razor-sharp inward-curving crescent tip
       ];
 
       offCtx.beginPath();
       kuwagata.forEach((seg, i) => {
-        const p = P(seg[0] - seg[3] * 0.52 * side, seg[1], seg[2]);
+        const p = P(seg[0] - seg[3] * 0.42 * side, seg[1] - seg[3] * 0.35, seg[2]);
         i === 0 ? offCtx.moveTo(p.x, p.y) : offCtx.lineTo(p.x, p.y);
       });
       for (let i = kuwagata.length - 1; i >= 0; i--) {
         const seg = kuwagata[i];
-        const p = P(seg[0] + seg[3] * 0.72 * side, seg[1], seg[2]);
+        const p = P(seg[0] + seg[3] * 0.65 * side, seg[1] + seg[3] * 0.45, seg[2]);
         offCtx.lineTo(p.x, p.y);
       }
       offCtx.closePath();
 
-      const baseP = P(0.03 * side, -0.26, 0.38);
-      const tipP = P(0.26 * side, -1.04, 0.48);
+      const baseP = P(0.05 * side, -0.24, 0.40);
+      const tipP = P(0.40 * side, -0.94, 0.47);
       const kGrad = offCtx.createLinearGradient(baseP.x, baseP.y, tipP.x, tipP.y);
-      kGrad.addColorStop(0, 'rgba(190, 190, 190, 1)');
-      kGrad.addColorStop(0.55, 'rgba(235, 235, 235, 1)');
+      kGrad.addColorStop(0, 'rgba(195, 195, 195, 1)');
+      kGrad.addColorStop(0.55, 'rgba(238, 238, 238, 1)');
       kGrad.addColorStop(1, 'rgba(255, 255, 255, 1)');
       offCtx.fillStyle = kGrad;
       offCtx.fill();
 
-      // Raised center ridge spine down horn blade for crisp 3D bevel normals
+      // Raised center ridge spine along each crescent horn
       offCtx.beginPath();
       kuwagata.forEach((seg, i) => {
         const p = P(seg[0], seg[1], seg[2]);
         i === 0 ? offCtx.moveTo(p.x, p.y) : offCtx.lineTo(p.x, p.y);
       });
       offCtx.strokeStyle = 'rgba(255, 255, 255, 0.95)';
-      offCtx.lineWidth = 2.2;
+      offCtx.lineWidth = 2.4;
       offCtx.stroke();
     }
 
-    // 4. FUKIKAESHI (Flared Armored Temple Wing Plates)
-    for (const side of [-1, 1]) {
-      offCtx.beginPath();
-      const wingPts = [
-        P(0.26 * side, -0.24, 0.26), P(0.44 * side, -0.28, 0.20), P(0.48 * side, -0.06, 0.18),
-        P(0.32 * side, -0.02, 0.25)
-      ];
-      wingPts.forEach((pt, i) => i === 0 ? offCtx.moveTo(pt.x, pt.y) : offCtx.lineTo(pt.x, pt.y));
-      offCtx.closePath();
-      offCtx.fillStyle = 'rgba(185, 185, 185, 1)';
-      offCtx.fill();
-    }
-
-    // 5. ONI MENPO (Demonic Armored Face Mask)
-    // Recessed eye-socket trough (casts natural 3D shadow without punching a black hole)
-    offCtx.fillStyle = 'rgba(38, 38, 38, 0.95)';
+    // 7. SHOGUN MENPO (Commanding Angular Warlord Faceplate)
+    // Recessed V-angled eye shadow trough right under the Mabisashi visor
+    offCtx.fillStyle = 'rgba(34, 34, 34, 0.96)';
     offCtx.beginPath();
     const eyeShadow = [
-      P(-0.25, -0.10, 0.28), P(0.25, -0.10, 0.28), P(0.22, 0.04, 0.24), P(-0.22, 0.04, 0.24)
+      P(-0.28, -0.10, 0.28), P(0, -0.04, 0.30), P(0.28, -0.10, 0.28),
+      P(0.25, 0.05, 0.26), P(0, 0.03, 0.28), P(-0.25, 0.05, 0.26)
     ];
     eyeShadow.forEach((pt, i) => i === 0 ? offCtx.moveTo(pt.x, pt.y) : offCtx.lineTo(pt.x, pt.y));
     offCtx.closePath();
     offCtx.fill();
 
-    // Sculpted Menpo Cheek Plates
+    // Sculpted Angular Shogun Cheekbones & Warlord Mustache-Ridge Armor Plates
     for (const side of [-1, 1]) {
-      const c1 = P(0.08 * side, 0.03, 0.25);
-      const c2 = P(0.28 * side, 0.08, 0.28);
-      const c3 = P(0.22 * side, 0.26, 0.24);
-      const c4 = P(0.12 * side, 0.24, 0.22);
+      const cheek = [
+        P(0.07 * side, 0.03, 0.27),
+        P(0.29 * side, 0.05, 0.27),
+        P(0.25 * side, 0.25, 0.26),
+        P(0.11 * side, 0.20, 0.27)
+      ];
       offCtx.beginPath();
-      offCtx.moveTo(c1.x, c1.y);
-      offCtx.lineTo(c2.x, c2.y);
-      offCtx.lineTo(c3.x, c3.y);
-      offCtx.lineTo(c4.x, c4.y);
+      cheek.forEach((pt, i) => i === 0 ? offCtx.moveTo(pt.x, pt.y) : offCtx.lineTo(pt.x, pt.y));
       offCtx.closePath();
-      offCtx.fillStyle = 'rgba(205, 205, 205, 0.98)';
+      offCtx.fillStyle = 'rgba(215, 215, 215, 0.98)';
       offCtx.fill();
     }
 
-    // Fierce Hooked Oni Nose Guard (high protruding bridge)
-    const nBridge = P(0, -0.06, 0.32);
-    const nTip = P(0, 0.12, 0.38);
-    const nL = P(-0.075, 0.13, 0.30);
-    const nR = P(0.075, 0.13, 0.30);
+    // Sharp Armored Shogun Nose Plate
+    const nBridge = P(0, -0.05, 0.33);
+    const nTip = P(0, 0.13, 0.38);
+    const nL = P(-0.07, 0.14, 0.31);
+    const nR = P(0.07, 0.14, 0.31);
     offCtx.beginPath();
     offCtx.moveTo(nBridge.x, nBridge.y);
     offCtx.lineTo(nR.x, nR.y);
     offCtx.lineTo(nTip.x, nTip.y);
     offCtx.lineTo(nL.x, nL.y);
     offCtx.closePath();
-    offCtx.fillStyle = 'rgba(248, 248, 248, 1)';
+    offCtx.fillStyle = 'rgba(250, 250, 250, 1)';
     offCtx.fill();
 
-    // Armored Menpo Jaw Frame (rigid upper lip + lower jaw rim locked to z=0.25 so mouth holds structure at every yaw angle)
+    // Rigid Armored Menpo Lower Jaw & Stoic Scowl Frame (coplanar z=0.25–0.27 so it holds rock-solid during yaw)
     const jawFrame = [
-      P(-0.23, 0.17, 0.25), P(0, 0.15, 0.27), P(0.23, 0.17, 0.25),
-      P(0.22, 0.39, 0.24), P(0, 0.44, 0.26), P(-0.22, 0.39, 0.24)
+      P(-0.25, 0.16, 0.25), P(0, 0.14, 0.27), P(0.25, 0.16, 0.25),
+      P(0.23, 0.38, 0.25), P(0.10, 0.45, 0.26), P(0, 0.47, 0.27),
+      P(-0.10, 0.45, 0.26), P(-0.23, 0.38, 0.25)
     ];
     offCtx.beginPath();
     jawFrame.forEach((pt, i) => i === 0 ? offCtx.moveTo(pt.x, pt.y) : offCtx.lineTo(pt.x, pt.y));
     offCtx.closePath();
-    offCtx.fillStyle = 'rgba(185, 185, 185, 0.96)';
+    offCtx.fillStyle = 'rgba(195, 195, 195, 0.98)';
     offCtx.fill();
 
-    // Snarling Menpo Mouth Cavity (coplanar z=0.25–0.26 so cavity and tusks move as one rigid unit)
-    const mTopL = P(-0.18, 0.21, 0.25);
+    // Fierce Downturned Menpo Scowl / Mouth Grille Cavity (Shogun warlord expression)
+    const mTopL = P(-0.17, 0.23, 0.26);
     const mTopM = P(0, 0.19, 0.27);
-    const mTopR = P(0.18, 0.21, 0.25);
-    const mBotL = P(-0.16, 0.35, 0.25);
-    const mBotM = P(0, 0.38, 0.27);
-    const mBotR = P(0.16, 0.35, 0.25);
+    const mTopR = P(0.17, 0.23, 0.26);
+    const mBotL = P(-0.16, 0.34, 0.26);
+    const mBotM = P(0, 0.33, 0.27);
+    const mBotR = P(0.16, 0.34, 0.26);
 
-    offCtx.filter = 'blur(1.2px)';
+    offCtx.filter = 'blur(1.1px)';
     offCtx.beginPath();
     offCtx.moveTo(mTopL.x, mTopL.y);
     offCtx.quadraticCurveTo(mTopM.x, mTopM.y, mTopR.x, mTopR.y);
@@ -605,68 +680,64 @@ export class IntroController {
     offCtx.fillStyle = 'rgba(26, 26, 26, 0.96)';
     offCtx.fill();
 
-    // Sharp Upper Fangs & Lower Tusks (locked to z=0.26–0.27 so they never shear outside the mouth)
-    offCtx.filter = 'blur(0.8px)';
+    // Armored Menpo Vertical Grille Teeth & Corner Warlord Tusks (coplanar z=0.27)
+    offCtx.filter = 'blur(0.7px)';
     for (const side of [-1, 1]) {
-      const fBase = P(0.11 * side, 0.21, 0.26);
-      const fTip = P(0.105 * side, 0.30, 0.27);
+      // Corner upward Oni-Shogun tusk
+      const tBase = P(0.135 * side, 0.34, 0.27);
+      const tTip = P(0.13 * side, 0.23, 0.275);
       offCtx.beginPath();
-      offCtx.moveTo(fBase.x - 4.2 * side, fBase.y);
-      offCtx.lineTo(fBase.x + 4.2 * side, fBase.y);
-      offCtx.lineTo(fTip.x, fTip.y);
-      offCtx.closePath();
-      offCtx.fillStyle = 'rgba(230, 230, 230, 1)';
-      offCtx.fill();
-
-      const tBase = P(0.145 * side, 0.36, 0.26);
-      const tTip = P(0.14 * side, 0.24, 0.27);
-      offCtx.beginPath();
-      offCtx.moveTo(tBase.x - 5.0 * side, tBase.y);
-      offCtx.lineTo(tBase.x + 5.0 * side, tBase.y);
+      offCtx.moveTo(tBase.x - 4.6 * side, tBase.y);
+      offCtx.lineTo(tBase.x + 4.6 * side, tBase.y);
       offCtx.lineTo(tTip.x, tTip.y);
       offCtx.closePath();
-      offCtx.fillStyle = 'rgba(240, 240, 240, 1)';
+      offCtx.fillStyle = 'rgba(242, 242, 242, 1)';
       offCtx.fill();
 
-      const tBase2 = P(0.055 * side, 0.37, 0.26);
-      const tTip2 = P(0.05 * side, 0.29, 0.27);
+      // Menpo faceplate teeth bars
+      const gTop = P(0.055 * side, 0.21, 0.27);
+      const gBot = P(0.055 * side, 0.33, 0.27);
       offCtx.beginPath();
-      offCtx.moveTo(tBase2.x - 3.0 * side, tBase2.y);
-      offCtx.lineTo(tBase2.x + 3.0 * side, tBase2.y);
-      offCtx.lineTo(tTip2.x, tTip2.y);
-      offCtx.closePath();
-      offCtx.fillStyle = 'rgba(220, 220, 220, 0.95)';
-      offCtx.fill();
+      offCtx.moveTo(gTop.x, gTop.y);
+      offCtx.lineTo(gBot.x, gBot.y);
+      offCtx.strokeStyle = 'rgba(225, 225, 225, 0.95)';
+      offCtx.lineWidth = 3.2;
+      offCtx.stroke();
     }
 
-    // Armored Chin (Otakebi) & Tiered Throat Guard (Yodarekake)
-    offCtx.filter = 'blur(2.8px)';
-    const chinP = P(0, 0.46, 0.20);
+    // Center Menpo Grille Bar & Armored Square Chin (Otakebi)
+    const cTop = P(0, 0.20, 0.27);
+    const cBot = P(0, 0.33, 0.27);
     offCtx.beginPath();
-    offCtx.arc(chinP.x, chinP.y, 8 * chinP.k, 0, Math.PI * 2);
-    offCtx.fillStyle = 'rgba(225, 225, 225, 0.95)';
-    offCtx.fill();
+    offCtx.moveTo(cTop.x, cTop.y);
+    offCtx.lineTo(cBot.x, cBot.y);
+    offCtx.strokeStyle = 'rgba(225, 225, 225, 0.95)';
+    offCtx.lineWidth = 3.0;
+    offCtx.stroke();
 
-    [0.50, 0.56, 0.62].forEach((ty, idx) => {
-      const w = 0.22 - idx * 0.04;
-      const y1 = P(-w, ty, 0.16);
-      const y2 = P(w, ty, 0.16);
+    // Tiered Throat Guard (Nodowa / Yodarekake)
+    offCtx.filter = 'blur(2.4px)';
+    [0.51, 0.58, 0.65].forEach((ty, idx) => {
+      const w = 0.24 - idx * 0.03;
+      const y1 = P(-w, ty, 0.19);
+      const y2 = P(w, ty, 0.19);
       offCtx.beginPath();
       offCtx.moveTo(y1.x, y1.y);
       offCtx.lineTo(y2.x, y2.y);
-      offCtx.strokeStyle = 'rgba(175, 175, 175, 0.85)';
-      offCtx.lineWidth = 4.2;
+      offCtx.strokeStyle = 'rgba(185, 185, 185, 0.90)';
+      offCtx.lineWidth = 4.6;
       offCtx.stroke();
     });
     offCtx.filter = 'none';
 
-    // 6. PIERCING GLOWING RED DEMONIC EYES & SNARL
+    // 8. PIERCING NARROW GLOWING CRIMSON SHOGUN EYES & SUBTLE SCOWL GLOW
     const eyeCoords = [];
     for (const side of [-1, 1]) {
-      const e1 = P(0.06 * side, -0.04, 0.26);
-      const e2 = P(0.20 * side, -0.01, 0.24);
-      const e3 = P(0.14 * side, 0.04, 0.22);
-      const e4 = P(0.05 * side, 0.01, 0.25);
+      // Narrow, furious V-slanted Shadow Fight 2 Shogun eyes peering right under the V-visor!
+      const e1 = P(0.055 * side, -0.025, 0.28);
+      const e2 = P(0.22 * side, -0.065, 0.27);
+      const e3 = P(0.18 * side, -0.015, 0.26);
+      const e4 = P(0.055 * side, 0.012, 0.28);
 
       redCtx.beginPath();
       redCtx.moveTo(e1.x, e1.y);
@@ -679,24 +750,25 @@ export class IntroController {
 
       const midX = (e1.x + e2.x + e3.x + e4.x) / 4;
       const midY = (e1.y + e2.y + e3.y + e4.y) / 4;
-      const pupilDx = clamp(lx * 3.5, -3.5, 3.5);
-      const pupilDy = clamp(ly * 2.5, -2.5, 2.5);
+      const pupilDx = clamp(lx * 3.2, -3.2, 3.2);
+      const pupilDy = clamp(ly * 2.0, -2.0, 2.0);
 
       redCtx.beginPath();
-      redCtx.arc(midX + pupilDx, midY + pupilDy, 3.5, 0, Math.PI * 2);
+      redCtx.arc(midX + pupilDx, midY + pupilDy, 3.2, 0, Math.PI * 2);
       redCtx.fillStyle = 'rgba(255, 245, 210, 1)';
       redCtx.fill();
 
       eyeCoords.push([midX / mw * W, midY / mh * H]);
     }
 
+    // Subtle crimson warlord ember inside the Menpo mouth grille
     redCtx.beginPath();
     redCtx.moveTo(mTopL.x, mTopL.y);
     redCtx.quadraticCurveTo(mTopM.x, mTopM.y, mTopR.x, mTopR.y);
     redCtx.quadraticCurveTo(mBotM.x, mBotM.y, mBotL.x, mBotL.y);
     redCtx.closePath();
-    redCtx.strokeStyle = 'rgba(255, 40, 20, 0.9)';
-    redCtx.lineWidth = 2.8;
+    redCtx.strokeStyle = 'rgba(255, 40, 20, 0.78)';
+    redCtx.lineWidth = 2.4;
     redCtx.stroke();
 
     this.eyeScreenCoords = eyeCoords;
