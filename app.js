@@ -9,7 +9,6 @@ import { WorkoutController } from './workout.js';
 import { NotewallController } from './notewall.js';
 import { AnalyticsController } from './analytics.js';
 import { NutritionController } from './nutrition.js';
-import { EmergencyController } from './emergency.js';
 import { PhysiqueController } from './physique.js';
 import { RanksController } from './ranks.js';
 import { IntroController } from './intro.js';
@@ -152,7 +151,6 @@ class ApexTrackerApp {
     this.controllers.notewall = new NotewallController(this);
     this.controllers.analytics = new AnalyticsController(this);
     this.controllers.nutrition = new NutritionController(this);
-    this.controllers.emergency = new EmergencyController(this);
     this.controllers.physique = new PhysiqueController(this);
     this.controllers.ranks = new RanksController(this);
     this.controllers.intro = new IntroController(this);
