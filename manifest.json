@@ -1,7 +1,7 @@
 {
-  "name": "मुट्ठी POLICE — Discipline & Progression Engine",
-  "short_name": "Mutthi Police",
-  "description": "Mutthi Police — Minimalist daily habit tracker, 3-day workout split logger with week-over-week progression, and daily performance notewall.",
+  "name": "Apex Tracker — Discipline & Progression Engine",
+  "short_name": "Apex Tracker",
+  "description": "Apex Tracker — Minimalist daily habit tracker, 3-day workout split logger with week-over-week progression, and daily performance notewall.",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#0d1117",
