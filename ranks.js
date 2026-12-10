@@ -1,5 +1,5 @@
 /**
- * Mutthi Police — Ranks & Badges Codex Controller (Page 7)
+ * Apex Tracker — Ranks & Badges Codex Controller (Page 7)
  * Detailed dossier showcasing all 6 rank tiers, XP economy rules,
  * career service statistics, and full badge showcase with live unlock status.
  */
@@ -116,7 +116,7 @@ export class RanksController {
           requirements: "Accumulate 3,500 XP (60+ days of rigorous discipline).",
         },
         titan: {
-          lore: "The pinnacle of Mutthi Police command. Rebuilt identity, unstoppable willpower, unbreakable mind.",
+          lore: "The pinnacle of Apex Tracker command. Rebuilt identity, unstoppable willpower, unbreakable mind.",
           requirements: "Accumulate 7,500 XP (Day 90+ mastery protocol).",
         },
       };
