@@ -1,7 +1,7 @@
 /**
- * मुट्ठी POLICE — "Through the Breach" 6-Portal Command Hub
+ * APEX TRACKER — "Through the Breach" 6-Portal Command Hub
  *
- * Inspired by shvgvn.com's "Through the breach" section, adapted to Mutthi Police's
+ * Inspired by shvgvn.com's "Through the breach" section, adapted to Apex Tracker's
  * phosphor green (#39d353) aesthetic in pure Canvas 2D:
  *  - 6 staggered pixel-masked breach portals with living ASCII event horizons
  *  - Quantized 10px jagged digital tear edges that breathe idle & expand on hover
@@ -31,7 +31,7 @@ const PORTAL_DEFS = [
     id: 'dashboard',
     index: '01',
     title: 'Discipline & Tasks',
-    desc: 'Core streak ledger, daily habit checklist, urge defense & live 365-day contribution matrix.',
+    desc: 'Core streak ledger, daily habit checklist & live 365-day contribution matrix.',
     linkLabel: 'OPEN DASHBOARD',
     target: 'dashboard',
     slot: 'slot-1',
@@ -566,7 +566,7 @@ export class HubController {
 
       // Encrypted log lines
       ctx.textAlign = 'left';
-      const lines = ['> LOCKED IN PROTOCOL', '> ZERO URGE LEAKS', '> EXECUTION VERIFIED'];
+      const lines = ['> LOCKED IN PROTOCOL', '> ZERO MISSED DAYS', '> EXECUTION VERIFIED'];
       lines.forEach((ln, i) => {
         ctx.fillStyle = i === 0 ? '#e6edf3' : '#8b949e';
         ctx.font = '600 9px "JetBrains Mono", monospace';
