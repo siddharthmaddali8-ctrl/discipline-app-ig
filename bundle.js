@@ -1,5 +1,5 @@
 /**
- * मुट्ठी POLICE — Universal Self-Contained Bundle
+ * APEX TRACKER — Universal Self-Contained Bundle
  * Zero-build, runs instantly in any browser via direct file:// double click
  * and via http:// server with full offline PWA support.
  */
@@ -43,7 +43,6 @@ const BADGE_DEFS = [
   { id: 'iron_fortress',    label: 'Iron Fortress',     icon: '🛡️', desc: '7 consecutive days unbroken streak.' },
   { id: 'century_club',     label: 'Century Club',      icon: '💯', desc: '100 cumulative habit check-ins.' },
   { id: 'clean_fuel_master',label: 'Clean Fuel Master', icon: '🥗', desc: '5 consecutive days 100% clean food.' },
-  { id: 'urge_destroyer',   label: 'Urge Destroyer',    icon: '🚨', desc: 'Successfully intercept 3 urges.' },
   { id: 'overload_pioneer', label: 'Overload Pioneer',  icon: '🏋️', desc: 'Log 10 completed gym sessions.' },
   { id: 'titan_protocol',   label: 'Titan Protocol',    icon: '👑', desc: 'Reach Day 90 without breaking streak.' },
   { id: 'week_perfect',     label: 'Perfect Week',      icon: '⚡', desc: '7/7 habits completed in a single week.' },
@@ -1149,7 +1148,7 @@ class StorageService {
     const backup = {
       version: '1.1.0',
       exportedAt: new Date().toISOString(),
-      app: 'Mutthi Police',
+      app: 'Apex Tracker',
       data: {
         habits: this.getAllHabits(),
         customHabits: this.getCustomHabits(),
@@ -1172,7 +1171,7 @@ class StorageService {
     try {
       const parsed = JSON.parse(jsonString);
       if (!parsed.data || typeof parsed.data !== 'object') {
-        throw new Error('Invalid Mutthi Police backup structure');
+        throw new Error('Invalid Apex Tracker backup structure');
       }
 
       if (parsed.data.habits) {
@@ -4094,232 +4093,6 @@ class NutritionController {
 }
 
 
-  // --- EMERGENCY CONTROLLER ---
-  /**
- * Mutthi Police — Emergency Urge Interception Controller
- * 60-second Box Breathing visual guide, reality check quotes,
- * physical action prompts, and victory logging (+50 XP).
- */
-
-
-class EmergencyController {
-  constructor(app) {
-    this.app = app;
-    this.modal = null;
-    this.breathPhase = 'idle'; // 'inhale' | 'hold1' | 'exhale' | 'hold2' | 'idle'
-    this.breathInterval = null;
-    this.countdownInterval = null;
-    this.totalSeconds = 60;
-    this.remainingSeconds = 60;
-    this.phaseSeconds = 0;
-    this.currentQuoteIndex = 0;
-    this.quotes = [
-      "That 5-second dopamine rush will cost you 30 days of self-respect. Walk away.",
-      "Your discipline is your identity. Every urge you defeat makes you harder to break.",
-      "The version of you 90 days from now is watching. Don't let him down.",
-      "You are not your impulses. You are the man who controls them.",
-      "Pain of discipline weighs grams. Pain of regret weighs tons.",
-      "Every champion in history has sat exactly where you are right now. The ones who won — got up.",
-      "A momentary weakness resets everything you have built. Is it worth it?",
-      "This craving will pass in 90 seconds whether you give in or not. Outlast it.",
-      "You didn't come this far to only come this far. LOCK IN.",
-      "Cold water. 20 pushups. The urge will be gone before you finish.",
-    ];
-
-    this.initModal();
-    this.initHeaderButton();
-  }
-
-  initModal() {
-    this.modal = document.getElementById('modal-emergency-urge');
-    if (!this.modal) return;
-
-    // Elements
-    this.breathCircle = document.getElementById('breath-circle');
-    this.breathPhaseLabel = document.getElementById('breath-phase-label');
-    this.breathTimer = document.getElementById('breath-phase-timer');
-    this.countdownEl = document.getElementById('urge-countdown');
-    this.quoteEl = document.getElementById('urge-quote-text');
-    this.victoryBtn = document.getElementById('btn-beat-urge');
-    this.closeBtn = document.getElementById('btn-close-urge');
-    this.nextQuoteBtn = document.getElementById('btn-next-quote');
-    this.physicalChallenge = document.getElementById('urge-physical-challenge');
-
-    if (this.closeBtn) {
-      this.closeBtn.addEventListener('click', () => this.closeEmergency());
-    }
-
-    if (this.victoryBtn) {
-      this.victoryBtn.addEventListener('click', () => this.handleVictory());
-    }
-
-    if (this.nextQuoteBtn) {
-      this.nextQuoteBtn.addEventListener('click', () => this.nextQuote());
-    }
-
-    // Physical challenge buttons
-    if (this.physicalChallenge) {
-      this.physicalChallenge.querySelectorAll('[data-challenge]').forEach((btn) => {
-        btn.addEventListener('click', (e) => {
-          const challenge = e.currentTarget.dataset.challenge;
-          this.app.showToast(`Challenge accepted: ${challenge}. GO NOW!`, 'warning');
-          this.app.playAudio('check');
-        });
-      });
-    }
-  }
-
-  initHeaderButton() {
-    const panicBtn = document.getElementById('btn-panic-urge');
-    if (panicBtn) {
-      panicBtn.addEventListener('click', () => this.openEmergency());
-    }
-
-    // Keyboard shortcut E
-    window.addEventListener('keydown', (e) => {
-      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
-      if (e.key.toLowerCase() === 'e') this.openEmergency();
-    });
-  }
-
-  openEmergency() {
-    if (!this.modal) return;
-    this.remainingSeconds = this.totalSeconds;
-    this.currentQuoteIndex = Math.floor(Math.random() * this.quotes.length);
-    this.renderQuote();
-    this.modal.showModal();
-    this.app.playAudio('reset'); // grounding bass tone
-    this.startBreathing();
-    this.startCountdown();
-  }
-
-  closeEmergency() {
-    if (!this.modal) return;
-    this.stopBreathing();
-    this.stopCountdown();
-    this.modal.close();
-  }
-
-  startBreathing() {
-    this.stopBreathing();
-    const phases = [
-      { name: 'INHALE', duration: 4, class: 'breath-expand', label: 'Breathe In...' },
-      { name: 'HOLD', duration: 4, class: 'breath-hold', label: 'Hold...' },
-      { name: 'EXHALE', duration: 4, class: 'breath-contract', label: 'Breathe Out...' },
-      { name: 'HOLD', duration: 4, class: 'breath-hold2', label: 'Hold...' },
-    ];
-    let phaseIdx = 0;
-    let phaseElapsed = 0;
-
-    const tick = () => {
-      const phase = phases[phaseIdx];
-      phaseElapsed++;
-
-      // Update circle class
-      if (this.breathCircle) {
-        this.breathCircle.className = 'breath-circle ' + phase.class;
-      }
-      if (this.breathPhaseLabel) this.breathPhaseLabel.textContent = phase.name;
-      if (this.breathTimer) {
-        this.breathTimer.textContent = `${phase.duration - phaseElapsed + 1}s`;
-      }
-
-      if (phaseElapsed >= phase.duration) {
-        phaseIdx = (phaseIdx + 1) % phases.length;
-        phaseElapsed = 0;
-      }
-    };
-
-    // Kick off first frame immediately
-    tick();
-    this.breathInterval = setInterval(tick, 1000);
-  }
-
-  stopBreathing() {
-    if (this.breathInterval) {
-      clearInterval(this.breathInterval);
-      this.breathInterval = null;
-    }
-    if (this.breathCircle) {
-      this.breathCircle.className = 'breath-circle breath-idle';
-    }
-    if (this.breathPhaseLabel) this.breathPhaseLabel.textContent = 'READY';
-    if (this.breathTimer) this.breathTimer.textContent = '';
-  }
-
-  startCountdown() {
-    this.stopCountdown();
-    this.remainingSeconds = this.totalSeconds;
-    this.updateCountdownDisplay();
-
-    this.countdownInterval = setInterval(() => {
-      this.remainingSeconds--;
-      this.updateCountdownDisplay();
-
-      // Rotate quotes every 15 seconds
-      if (this.remainingSeconds % 15 === 0 && this.remainingSeconds > 0) {
-        this.nextQuote();
-      }
-
-      if (this.remainingSeconds <= 0) {
-        this.stopCountdown();
-        if (this.countdownEl) {
-          this.countdownEl.textContent = '✅ PROTOCOL COMPLETE';
-          this.countdownEl.style.color = '#39d353';
-        }
-      }
-    }, 1000);
-  }
-
-  stopCountdown() {
-    if (this.countdownInterval) {
-      clearInterval(this.countdownInterval);
-      this.countdownInterval = null;
-    }
-  }
-
-  updateCountdownDisplay() {
-    if (this.countdownEl) {
-      const m = Math.floor(this.remainingSeconds / 60);
-      const s = this.remainingSeconds % 60;
-      this.countdownEl.textContent = `${m}:${String(s).padStart(2, '0')} remaining`;
-    }
-  }
-
-  nextQuote() {
-    this.currentQuoteIndex = (this.currentQuoteIndex + 1) % this.quotes.length;
-    this.renderQuote();
-  }
-
-  renderQuote() {
-    if (this.quoteEl) {
-      this.quoteEl.style.opacity = '0';
-      setTimeout(() => {
-        this.quoteEl.textContent = `"${this.quotes[this.currentQuoteIndex]}"`;
-        this.quoteEl.style.opacity = '1';
-      }, 200);
-    }
-  }
-
-  handleVictory() {
-    this.stopBreathing();
-    this.stopCountdown();
-
-    // Log urge interception
-    const xpAwarded = storage.logUrgeInterception();
-
-    this.modal.close();
-    this.app.playAudio('streak');
-    this.app.vibrate(60);
-    this.app.triggerConfetti();
-    this.app.showToast(`🛡️ URGE DESTROYED! +${xpAwarded} XP awarded. You are unbreakable.`, 'success');
-
-    // Notify for badge/rank re-render
-    storage.notify('xp_updated', { source: 'urge_interception', xpAwarded });
-  }
-}
-
-
   // --- PHYSIQUE CONTROLLER ---
   /**
  * Mutthi Police — Physique Vault Controller
@@ -4678,7 +4451,7 @@ class PhysiqueController {
 
   // --- RANKS & BADGES CONTROLLER ---
   /**
- * Mutthi Police — Ranks & Badges Codex Controller (Page 7)
+ * Apex Tracker — Ranks & Badges Codex Controller (Page 7)
  * Detailed dossier showcasing all 6 rank tiers, XP economy rules,
  * career service statistics, and full badge showcase with live unlock status.
  */
@@ -4794,7 +4567,7 @@ class RanksController {
           requirements: "Accumulate 3,500 XP (60+ days of rigorous discipline).",
         },
         titan: {
-          lore: "The pinnacle of Mutthi Police command. Rebuilt identity, unstoppable willpower, unbreakable mind.",
+          lore: "The pinnacle of Apex Tracker command. Rebuilt identity, unstoppable willpower, unbreakable mind.",
           requirements: "Accumulate 7,500 XP (Day 90+ mastery protocol).",
         },
       };
@@ -4867,7 +4640,7 @@ class RanksController {
 
   // --- GLYPH DEMON INTRO CONTROLLER ---
   /**
- * मुट्ठी POLICE — 3D Reactive Oni Mask Intro Engine
+ * APEX TRACKER — 3D Reactive Shogun Intro Engine
  *
  * Fully mouse-reactive 3D Japanese Oni Mask sculpted into a digital glyph matrix.
  * - Authentic Oni mask features: sweeping curved horns, heavy V-brow wrinkles,
@@ -4883,7 +4656,7 @@ class RanksController {
 
 
 const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789{}[]()<>/\\|=+-*#$%&@!?;:~^';
-const INK = [57, 211, 83];     // #39d353 — Mutthi green
+const INK = [57, 211, 83];     // #39d353 — Apex green
 const INK_HOT = [214, 255, 220];
 const RED = [255, 42, 28];     // Oni eyes / fangs / worms
 const RED_HOT = [255, 220, 190];
@@ -4894,11 +4667,11 @@ const T_FACE = 1200;           // ms: demon face resolves out of the wall
 const T_BOOT = T_RAIN + T_FACE;
 
 const TERMINAL_LINES = [
-  ['> intercepting urge process ........', ''],
-  ['> demon pid 0x6d75 :: TERMINATED', 'ok'],
+  ['> initializing discipline engine ....', ''],
+  ['> protocol pid 0x6170 :: LOCKED', 'ok'],
   ['> mounting streak ledger ............', ''],
-  ['> discipline protocol :: ARMED', 'ok'],
-  ['> booting मुट्ठी POLICE HQ_', 'ok'],
+  ['> progression engine :: ARMED', 'ok'],
+  ['> booting APEX TRACKER_', 'ok'],
 ];
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -5991,9 +5764,9 @@ class IntroController {
 
   // --- THROUGH THE BREACH HUB CONTROLLER ---
   /**
- * मुट्ठी POLICE — "Through the Breach" 6-Portal Command Hub
+ * APEX TRACKER — "Through the Breach" 6-Portal Command Hub
  *
- * Inspired by shvgvn.com's "Through the breach" section, adapted to Mutthi Police's
+ * Inspired by shvgvn.com's "Through the breach" section, adapted to Apex Tracker's
  * phosphor green (#39d353) aesthetic in pure Canvas 2D:
  *  - 6 staggered pixel-masked breach portals with living ASCII event horizons
  *  - Quantized 10px jagged digital tear edges that breathe idle & expand on hover
@@ -6022,7 +5795,7 @@ const PORTAL_DEFS = [
     id: 'dashboard',
     index: '01',
     title: 'Discipline & Tasks',
-    desc: 'Core streak ledger, daily habit checklist, urge defense & live 365-day contribution matrix.',
+    desc: 'Core streak ledger, daily habit checklist & live 365-day contribution matrix.',
     linkLabel: 'OPEN DASHBOARD',
     target: 'dashboard',
     slot: 'slot-1',
@@ -6557,7 +6330,7 @@ class HubController {
 
       // Encrypted log lines
       ctx.textAlign = 'left';
-      const lines = ['> LOCKED IN PROTOCOL', '> ZERO URGE LEAKS', '> EXECUTION VERIFIED'];
+      const lines = ['> LOCKED IN PROTOCOL', '> ZERO MISSED DAYS', '> EXECUTION VERIFIED'];
       lines.forEach((ln, i) => {
         ctx.fillStyle = i === 0 ? '#e6edf3' : '#8b949e';
         ctx.font = '600 9px "JetBrains Mono", monospace';
@@ -7031,7 +6804,6 @@ class ApexTrackerApp {
     this.controllers.notewall = new NotewallController(this);
     this.controllers.analytics = new AnalyticsController(this);
     this.controllers.nutrition = new NutritionController(this);
-    this.controllers.emergency = new EmergencyController(this);
     this.controllers.physique = new PhysiqueController(this);
     this.controllers.ranks = new RanksController(this);
     this.controllers.intro = new IntroController(this);
