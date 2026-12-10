@@ -1,9 +1,9 @@
 /**
- * मुट्ठी POLICE — Service Worker (Offline Cache Engine)
- * v12.0.0 — Glyph Demon intro (shvgvn-inspired, Mutthi green)
+ * APEX TRACKER — Service Worker (Offline Cache Engine)
+ * v13.0.0 — Rebranded to Apex Tracker
  */
 
-const CACHE_NAME = 'mutthi-police-v12.0.0';
+const CACHE_NAME = 'apex-tracker-v13.0.0';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -20,7 +20,7 @@ const ASSETS_TO_CACHE = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      console.log('[SW] Pre-caching Mutthi Police assets v4');
+      console.log('[SW] Pre-caching Apex Tracker assets v13');
       return cache.addAll(ASSETS_TO_CACHE);
     })
   );
