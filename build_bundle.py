@@ -21,9 +21,6 @@ with open("analytics.js", "r", encoding="utf-8") as f:
 with open("nutrition.js", "r", encoding="utf-8") as f:
     nutrition_code = f.read()
 
-with open("emergency.js", "r", encoding="utf-8") as f:
-    emergency_code = f.read()
-
 with open("physique.js", "r", encoding="utf-8") as f:
     physique_code = f.read()
 
@@ -64,7 +61,6 @@ clean_workout = clean_code(workout_code)
 clean_notewall = clean_code(notewall_code)
 clean_analytics = clean_code(analytics_code)
 clean_nutrition = clean_code(nutrition_code)
-clean_emergency = clean_code(emergency_code)
 clean_physique = clean_code(physique_code)
 clean_ranks = clean_code(ranks_code)
 clean_intro = clean_code(intro_code)
@@ -72,7 +68,7 @@ clean_hub = clean_code(hub_code)
 clean_app = clean_code(app_code)
 
 bundle_content = f"""/**
- * मुट्ठी POLICE — Universal Self-Contained Bundle
+ * APEX TRACKER — Universal Self-Contained Bundle
  * Zero-build, runs instantly in any browser via direct file:// double click
  * and via http:// server with full offline PWA support.
  */
@@ -104,9 +100,6 @@ bundle_content = f"""/**
 
   // --- NUTRITION CONTROLLER ---
   {clean_nutrition}
-
-  // --- EMERGENCY CONTROLLER ---
-  {clean_emergency}
 
   // --- PHYSIQUE CONTROLLER ---
   {clean_physique}
