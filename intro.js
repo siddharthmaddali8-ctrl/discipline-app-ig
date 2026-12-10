@@ -1,5 +1,5 @@
 /**
- * मुट्ठी POLICE — 3D Reactive Oni Mask Intro Engine
+ * APEX TRACKER — 3D Reactive Shogun Intro Engine
  *
  * Fully mouse-reactive 3D Japanese Oni Mask sculpted into a digital glyph matrix.
  * - Authentic Oni mask features: sweeping curved horns, heavy V-brow wrinkles,
@@ -16,7 +16,7 @@
 import { storage } from './storage.js';
 
 const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789{}[]()<>/\\|=+-*#$%&@!?;:~^';
-const INK = [57, 211, 83];     // #39d353 — Mutthi green
+const INK = [57, 211, 83];     // #39d353 — Apex green
 const INK_HOT = [214, 255, 220];
 const RED = [255, 42, 28];     // Oni eyes / fangs / worms
 const RED_HOT = [255, 220, 190];
@@ -27,11 +27,11 @@ const T_FACE = 1200;           // ms: demon face resolves out of the wall
 const T_BOOT = T_RAIN + T_FACE;
 
 const TERMINAL_LINES = [
-  ['> intercepting urge process ........', ''],
-  ['> demon pid 0x6d75 :: TERMINATED', 'ok'],
+  ['> initializing discipline engine ....', ''],
+  ['> protocol pid 0x6170 :: LOCKED', 'ok'],
   ['> mounting streak ledger ............', ''],
-  ['> discipline protocol :: ARMED', 'ok'],
-  ['> booting मुट्ठी POLICE HQ_', 'ok'],
+  ['> progression engine :: ARMED', 'ok'],
+  ['> booting APEX TRACKER_', 'ok'],
 ];
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
