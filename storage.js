@@ -34,7 +34,6 @@ export const BADGE_DEFS = [
   { id: 'iron_fortress',    label: 'Iron Fortress',     icon: '🛡️', desc: '7 consecutive days unbroken streak.' },
   { id: 'century_club',     label: 'Century Club',      icon: '💯', desc: '100 cumulative habit check-ins.' },
   { id: 'clean_fuel_master',label: 'Clean Fuel Master', icon: '🥗', desc: '5 consecutive days 100% clean food.' },
-  { id: 'urge_destroyer',   label: 'Urge Destroyer',    icon: '🚨', desc: 'Successfully intercept 3 urges.' },
   { id: 'overload_pioneer', label: 'Overload Pioneer',  icon: '🏋️', desc: 'Log 10 completed gym sessions.' },
   { id: 'titan_protocol',   label: 'Titan Protocol',    icon: '👑', desc: 'Reach Day 90 without breaking streak.' },
   { id: 'week_perfect',     label: 'Perfect Week',      icon: '⚡', desc: '7/7 habits completed in a single week.' },
@@ -1140,7 +1139,7 @@ export class StorageService {
     const backup = {
       version: '1.1.0',
       exportedAt: new Date().toISOString(),
-      app: 'Mutthi Police',
+      app: 'Apex Tracker',
       data: {
         habits: this.getAllHabits(),
         customHabits: this.getCustomHabits(),
@@ -1163,7 +1162,7 @@ export class StorageService {
     try {
       const parsed = JSON.parse(jsonString);
       if (!parsed.data || typeof parsed.data !== 'object') {
-        throw new Error('Invalid Mutthi Police backup structure');
+        throw new Error('Invalid Apex Tracker backup structure');
       }
 
       if (parsed.data.habits) {
